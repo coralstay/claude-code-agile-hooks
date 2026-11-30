@@ -1,7 +1,7 @@
 ---
-id: DRAFT-13
+id: TASK-79
 title: '주석 4절 적용: 소스 · 테스트 94개 파일에 [왜] [동작] [확인] [한계] (source-header decision-1)'
-status: Draft
+status: To Do
 assignee: []
 created_date: '2026-11-30T01:02:00Z'
 updated_date: '2026-11-30T01:06:00Z'
