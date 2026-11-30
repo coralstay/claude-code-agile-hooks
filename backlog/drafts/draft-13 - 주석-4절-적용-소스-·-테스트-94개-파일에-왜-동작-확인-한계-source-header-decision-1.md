@@ -4,6 +4,7 @@ title: '주석 4절 적용: 소스 · 테스트 94개 파일에 [왜] [동작] [
 status: Draft
 assignee: []
 created_date: '2026-11-30T01:02:00Z'
+updated_date: '2026-11-30T01:06:00Z'
 labels:
   - docs
   - format
@@ -30,3 +31,39 @@ dependencies: []
 ## 하지 않는 것
 md · 설정 파일(pyproject.toml · ci.yml · settings.hooks.json)에 4절, 동작 변경, 다른 저장소
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Q001 이 가리키던 소스 · 테스트 파일 94개가 모두 [왜] [동작] [확인] [한계] 4절을 갖고 'source-header lint --strict' 가 이 저장소에서 exit 0 이다(B1)
+- [ ] #2 주석만 바뀌었다: 바뀐 py 파일은 ast.dump 가 변경 전과 같고 sh 파일은 bash -n 이 통과한다(B2)
+- [ ] #3 hooks/backlog_commit_scope.py 의 줄 끝 표식이 1~19 위에서 아래로 연속이고 하단 노트가 같은 순서다(N001 없음)
+- [ ] #4 4절 적용을 검사하는 테스트가 있다(파일 집합 · 4절 존재 · 코드 무변경, <ID>#n · #Bk 표식)
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 coverageCommand 100% · source-header lint --strict 출력을 Notes 에 첨부
+- [ ] #2 4절 중 '미검증' · '알려진 한계 없음'으로 적은 파일 목록을 Notes 에 남긴다
+<!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+### Subjective
+유저(2026-11-30): 모든 파일에 왜 · 동작 · 확인 · 한계 4가지 주석. 규칙 먼저(source-header TASK-44, 병합), 저장소마다 카드 한 장 — agile-hooks 가 첫 번째.
+
+### Objective
+- source-header lint: Q001 94 · N001 1(backlog_commit_scope.py …17 19 18)
+- 소스 44개(hooks/*.py · scripts/*.py · install.sh · design/build-diagrams.py 등), 테스트 50개
+- 근거 자료: backlog/tasks(Notes · final summary) · archive · decisions · README '훅 목록' · 각 테스트 파일 docstring
+- coverageCommand 100% 게이트, testFirst(sourceGlobs/testGlobs 는 .claude-code-agile-hooks.json)
+
+### Assessment
+파일마다 헤더 task 필드와 README 의 그 훅 설명 · 카드 Notes 를 읽어 4절을 쓴다. 양이 커서 묶음(훅 소스 → scripts · 기타 → 테스트)으로 나눠 커밋한다. 코드 무변경은 ast.dump 비교 스크립트로 확인하고, 그 검사를 테스트로 고정한다.
+
+### Plan
+1. AC #4 테스트 먼저: 대상 파일 집합에 4절이 있는지, 변경 전 커밋 대비 ast.dump 동일 — 실패 확인.
+2. AC #3: backlog_commit_scope.py 표식 · 노트 재번호.
+3. AC #1 · #2: 묶음별로 4절 작성 → lint --strict · ast.dump · bash -n → 커밋.
+4. coverage 100%, '미검증' 목록 Notes → Done → PR.
+<!-- SECTION:PLAN:END -->
