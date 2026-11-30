@@ -4,11 +4,16 @@ title: '주석 4절 적용: 소스 · 테스트 94개 파일에 [왜] [동작] [
 status: To Do
 assignee: []
 created_date: '2026-11-30T01:02:00Z'
-updated_date: '2026-11-30T01:06:00Z'
+updated_date: '2026-11-30T02:32:00Z'
 labels:
   - docs
   - format
 dependencies: []
+documentation:
+  - https://github.com/coralstay/source-header/blob/main/README.md
+  - >-
+    /Users/flynn_macpro/githubs/dev-tools/source-header/backlog/decisions/decision-1
+    - 모든-소스-·-테스트-파일은-헤더-바로-아래에-왜-·-동작-·-확인-·-한계-4절을-둔다.md
 ---
 
 ## Description
