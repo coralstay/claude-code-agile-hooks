@@ -1,10 +1,10 @@
 ---
 id: TASK-79
 title: '주석 4절 적용: 소스 · 테스트 94개 파일에 [왜] [동작] [확인] [한계] (source-header decision-1)'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-30T01:02:00Z'
-updated_date: '2026-11-30T02:32:00Z'
+updated_date: '2026-12-03T23:32:00Z'
 labels:
   - docs
   - format
