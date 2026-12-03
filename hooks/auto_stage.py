@@ -9,6 +9,13 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] Claude 가 고친 파일이 git status 에서 다른 변경과 섞여 무엇을 건드렸는지 알기 어려웠다. karanb192/claude-code-hooks 의 auto-stage
+#   플러그인(MIT)을 옮겨 왔다.
+# [동작] 입력: PostToolUse(Edit|Write) 페이로드의 파일 경로 → 처리: 그 파일이 속한 git 저장소를 찾아 git add → 출력: 없음(항상 exit 0). 저장소 밖 파일은
+#   조용히 건너뛴다.
+# [확인] hooks/test_auto_stage.py 8개, 커버리지 100% 게이트(pyproject fail_under=100).
+# [한계] Claude 가 고친 파일만 stage 한다 — 고친 파일 전체를 넣으므로 일부만 커밋하려면 사람이 직접 reset 해야 한다(2026-11 작업 중 다른 카드 커밋에 섞여 들어간 적이
+#   있다).
 """PostToolUse (matcher: Edit|Write)
 Automatically `git add` files Claude modifies, so `git status` always shows
 exactly what Claude touched. Ported from karanb192/claude-code-hooks'

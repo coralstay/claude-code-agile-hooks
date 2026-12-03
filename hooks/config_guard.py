@@ -9,6 +9,13 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 에이전트가 자기 가드레일(~/.claude/settings.json · hooks · .mcp.json)을 고치면 모든 훅이 무력해진다. upstream 이 든 실제 사고(CHAINDROP
+#   웜의 settings.json 은닉, 없는 settings.json 생성으로 훅 주입 CVE)를 따라 karanb192/claude-code-hooks 의 config-guard(MIT)를 옮겨
+#   왔다.
+# [동작] 입력: PreToolUse(Bash|Edit|Write) → 처리: Edit/Write 는 경로, Bash 는 셸 구간(명령 위치 · 리다이렉트 · heredoc · $(...) ·
+#   bash -c 재귀)으로 쪼개 보호 경로를 쓰거나 만드는지 판정, 읽기는 통과 → 출력: 차단(exit 2) + 사유 또는 통과
+# [확인] hooks/test_config_guard.py 외 96개, 커버리지 100%. 실사용: 이 세션에서 설치본 work_order.py 경로 실행을 막았다(upkeep DRAFT-16).
+# [한계] 스크립트 파일에 써 둔 뒤 실행하는 우회는 막지 못한다(DRAFT-7). 설정 변경은 사람이 직접 해야 하는 마찰을 일부러 감수한다(upkeep DRAFT-15).
 """PreToolUse (matcher: Bash|Edit|Write)
 "Who guards the guards": block the agent from tampering with its own
 guardrail configuration (~/.claude/settings.json, ~/.claude/hooks/,

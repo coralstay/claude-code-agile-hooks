@@ -7,6 +7,10 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 복사한 함수가 한 파일에서만 고쳐져 어긋난 사고(2026-09-18, decision-2)를 pytest 수준에서 잡으려고.
+# [동작] 준비: dedup_drift_guard.REGISTRY 의 함수 · 파일 목록 → 실행: 파일마다 함수 정의를 뽑아 비교 → 단언: 등록된 모든 사본이 같다
+# [확인] 이 파일 자체 — 테스트 1개. 2026-12-04 전체 스위트 통과(TASK-79 Notes).
+# [한계] REGISTRY 에 등록된 함수만 본다.
 """Drift-prevention test for `is_backlog_project()`.
 
 The hooks below (originally five) are each fully self-contained (no shared imports, by

@@ -8,6 +8,11 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-18'
 # ---
+# [왜] 테스트 파일마다 구조가 달라 어느 테스트가 어느 AC 를 지키는지 찾기 어려웠다(TASK-61).
+# [동작] 입력: PreToolUse(Edit|Write) 테스트 파일 → 처리: 머리 주석에 <ID>: 요약 줄, 그 아래 # == AC/DoD == · # == Coverage == 구역 순서,
+#   표식은 AC/DoD 구역에만 있는지 확인 → 출력: 새 파일 · 구조를 갖춘 파일은 어기면 차단, 기존 파일은 안내만
+# [확인] hooks/test_require_test_layout.py 48개, 커버리지 100%.
+# [한계] 정해 둔 다섯 언어의 주석 문법만 안다. 이미 구조가 없는 기존 파일은 막지 않고 안내만 한다.
 """PreToolUse (matcher: Edit|Write)
 TASK-61: test files keep a fixed layout - summary header, then the tests
 written from the card's AC/DoD, then the tests that only fill coverage.

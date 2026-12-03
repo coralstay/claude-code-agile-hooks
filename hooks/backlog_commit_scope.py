@@ -8,6 +8,13 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-22'
 # ---
+# [왜] draft 생성 · 승격 · 상태 전환 커밋에 코드나 다른 카드 변경이 섞이면 카드 이력을 커밋 단위로 따라갈 수 없었다. 기존 git 훅은 Backlog.md 카드를 모른다.
+# [동작] 입력: git commit 명령과 대상 저장소(cd · git -C 로 판정)의 스테이징 → 처리: 병합 진행 중(MERGE_HEAD)이면 통과, 아니면 규칙 1~5(새 draft 1장 ·
+#   승격 단독 · 상태 전환 단독 · 작업 순서 단독 등) 검사 → 출력: 통과(exit 0) 또는 차단(exit 2) + 사유
+# [확인] hooks/test_backlog_commit_scope.py · test_backlog_commit_scope_merge.py 외 대상 저장소 · 등록 계약 테스트, 커버리지 100%.
+#   실전: TASK-77 뒤 source-header TASK-42 의 충돌 병합 마무리 커밋이 통과했다.
+# [한계] cherry-pick · revert · rebase 진행 중에는 예외 없이 검사한다(TASK-77 범위 밖). 명령 문자열을 해석하므로 스크립트 파일 안에서 부르는 git commit 은
+#   보지 못한다(DRAFT-2).
 """PreToolUse (matcher: Bash, no `if` filter)
 TASK-29 (B): in a backlog.md project, "draft created" and "draft promoted"
 must each land as their own commit, so history shows when something became
@@ -959,12 +966,12 @@ def merge_in_progress(root):
 
 
 def check_repo(root, command, cwd):
-    if merge_in_progress(root):  # ---- 19
+    if merge_in_progress(root):  # ---- 18
         return
     # the replayed `git add`s ran in the session cwd: only replay them onto
     # the index of the repository that cwd belongs to
     plan = staging_plan(command) if (project_root(cwd) or cwd) == root else None
-    if plan and (plan[0] or plan[1]):  # ---- 18
+    if plan and (plan[0] or plan[1]):  # ---- 19
         with simulated_index(cwd, plan[0], plan[1]) as env:
             message = scope_message(root, env) if env else None
     else:
@@ -1029,10 +1036,11 @@ if __name__ == "__main__":
 #   설명: 같은 줄의 앞선 cd와 git -C로 커밋이 겨누는 디렉터리를 정하고, 그 git top-level이 backlog 프로젝트일 때 그 저장소의 인덱스를 검사한다. 대상이 backlog 프로젝트가 아니면 통과하고, 대상을 정적으로 알 수 없으면 target_roots가 거부한다. 앞선 git add 재생은 세션 cwd 저장소가 곧 대상일 때만 한다(add가 세션 cwd에서 돌았으므로).
 #   관련: TASK-75 (B2 · B3 · B6 · B7), hooks/dedup_drift_guard.py (command_target_dir · target_roots)
 #   개념: 대상 저장소, fail-closed
-# 18 시뮬레이션이 필요한 경우만 임시 인덱스 사용
-#   설명: 같은 줄에 앞선 add 나 commit -a 가 없으면 재생할 단계가 없으므로 실제 인덱스를 바로 검사한다. 이 훅은 PreToolUse 이지 git pre-commit 이 아니라서 터미널·GUI 커밋은 보지 못하는 점은 알려진 한계다(TASK-29).
-#   관련: TASK-29
-# 19 충돌 병합을 마무리하는 커밋은 검사하지 않음
+# 18 충돌 병합을 마무리하는 커밋은 검사하지 않음
 #   설명: 대상 저장소에 MERGE_HEAD 가 있으면 이 커밋은 충돌을 푼 병합의 마무리다. 그 스테이징에는 병합되는 브랜치의 변경(상태 전환 · archive · 코드)이 한꺼번에 들어오지만 각 커밋은 원래 브랜치에서 이미 규칙 1~5를 통과했다. 충돌 없는 병합은 git 이 직접 커밋해 훅이 보지 않으므로, 충돌 여부라는 우연으로 막히던 것을 없앤다. MERGE_HEAD 확인이 실패하면 병합으로 보지 않고 검사한다.
 #   관련: TASK-77, source-header TASK-42 · upkeep TASK-8(정리 브랜치 병합)
 #   개념: fail-closed
+
+# 19 시뮬레이션이 필요한 경우만 임시 인덱스 사용
+#   설명: 같은 줄에 앞선 add 나 commit -a 가 없으면 재생할 단계가 없으므로 실제 인덱스를 바로 검사한다. 이 훅은 PreToolUse 이지 git pre-commit 이 아니라서 터미널·GUI 커밋은 보지 못하는 점은 알려진 한계다(TASK-29).
+#   관련: TASK-29

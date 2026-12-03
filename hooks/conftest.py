@@ -7,6 +7,12 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 테스트가 임시 저장소에 커밋할 때 사용자 전역 git 설정(commit.gpgsign · Secretive 키)을 물려받아, 병렬 실행에서 exit 128 이 무작위로 나고 사람 터미널에서는
+#   커밋마다 Touch ID 가 떴다(TASK-74).
+# [동작] 입력: pytest 각 테스트 → 처리: monkeypatch 로 GIT_CONFIG_GLOBAL · GIT_CONFIG_SYSTEM 을 빈 파일로,
+#   GIT_CONFIG_COUNT/KEY/VALUE · GIT_CONFIG_PARAMETERS 를 지움 → 출력: 격리된 환경(테스트가 끝나면 원상 복구)
+# [확인] hooks/test_conftest_git_isolation.py 외(테스트 실행 계약 테스트 포함), 전체 스위트가 서명 프롬프트 없이 돈다.
+# [한계] 테스트 프로세스만 격리한다 — 훅 스크립트는 실행 때 사용자의 실제 git 설정을 그대로 읽어야 하므로 건드리지 않는다.
 """TASK-74: keep every git child process of the test suite away from the
 user's git configuration.
 

@@ -8,6 +8,14 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-18'
 # ---
+# [왜] 카드 작업을 main 에서 커밋하거나 실패하는 테스트를 커밋하는 일을 막아야 했다(Phase 3-1 · 3-4). if: Bash(git *) 필터로 걸었더니 /usr/bin/git
+#   commit · FOO=1 git commit 이 빠져 필터를 없앴다(TASK-39).
+# [동작] 입력: PreToolUse(Bash) 명령 → 처리: 명령 위치의 git commit 만 골라 대상 저장소를 정하고, 진행 중 카드가 있으면 task/ 브랜치인지, testCommand 가
+#   있으면 테스트가 통과하는지 확인 → 출력: 통과 또는 차단(exit 2) + 사유(테스트 출력 끝 800자)
+# [확인] hooks/test_pre_commit_check.py 외 128개, 커버리지 100%. 실사용: 2026-11-30 source-header 에서 TASK-42 테스트 결함을 커밋 전에
+#   드러냈다.
+# [한계] 판정 기준이 '저장소에 진행 중 카드가 하나라도 있는가'라 방치된 카드 하나가 main 을 잠근다(DRAFT-12 D2). 브랜치 이름은 task/ 접두사만 보고 카드 ID 는 확인하지
+#   않는다.
 """PreToolUse (matcher: Bash, no `if` filter)
 Phase 3-1 + 3-4: commits must happen on a task/<ID> branch, and (if the
 project opted in via .claude-code-agile-hooks.json, or the legacy .claude-rails.json)

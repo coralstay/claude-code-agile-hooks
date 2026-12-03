@@ -8,6 +8,11 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-18'
 # ---
+# [왜] draft · 승격 · 상태 전환이 한 커밋에 뭉쳐 카드 생애를 단계별로 따라갈 수 없었다(TASK-59#3).
+# [동작] 입력: PreToolUse(Bash) draft create · promote · -s "In Progress" · -s Done → 처리: git status --porcelain --
+#   backlog/ 에 무엇이든 있으면 차단 → 출력: 차단(exit 2) + 커밋할 파일 목록 또는 통과
+# [확인] hooks/test_require_stage_committed.py 21개, 커버리지 100%.
+# [한계] 다른 훅과 함께 막다른 길을 만들 수 있다 — main + 진행 중 카드에서 커밋이 막히면 출구가 task/ 브랜치뿐이다(2026-11-29, DRAFT-12).
 """PreToolUse (matcher: Bash)
 TASK-59#3: in a backlog.md project every card lifecycle stage lands as its
 own commit - draft 1장 → 커밋 → 승격 → 커밋 → In Progress → 커밋 → 작업 →

@@ -8,6 +8,13 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-18'
 # ---
+# [왜] 테스트를 나중에 쓰거나 AC · 비즈니스 규칙을 덮지 않은 채 Done 으로 옮기는 일을 막아야 했다(TASK-56, RAIL-019).
+# [동작] 입력: PreToolUse(Edit|Write · Bash) → 처리: testFirst 가 켜진 backlog 프로젝트에서 다음 AC 의 <ID>#<n> · 관련 #B<k> 표식이
+#   테스트에 없으면 소스 편집을, 모든 AC · 규칙 · DoD 표식이 없으면 -s Done 을 막음 → 출력: 차단(exit 2) + 빠진 표식 또는 통과
+# [확인] hooks/test_require_test_first.py 57개, 커버리지 100%. 실사용: 2026-11 upkeep TASK-9 · source-header TASK-43 의
+#   Done 을 DoD 표식이 생길 때까지 막았다.
+# [한계] 지금 브랜치의 카드만 검사한다 — 다른 브랜치에서 그 카드를 Done 으로 옮기면 건너뛴다(upkeep DRAFT-9). 표식이 있는지만 보고 테스트가 그 AC 를 실제로 검사하는지는 보지
+#   않는다.
 """PreToolUse (matcher: Edit|Write, and Bash with no `if` filter)
 TASK-56: test first, one acceptance criterion at a time (AC-level TDD),
 and the tests cover the card's business rules too (RAIL-019).

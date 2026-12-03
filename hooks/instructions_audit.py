@@ -9,6 +9,12 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] CLAUDE.md · 규칙 파일에 보이지 않는 유니코드나 비밀 유출 · curl|sh 같은 적대적 지시가 숨어 들어올 수 있다(upstream 이 든 TrapDoor 공급망 사례).
+#   karanb192/claude-code-hooks 의 instructions-audit(MIT)를 옮겨 왔다.
+# [동작] 입력: InstructionsLoaded(파일 내용) · UserPromptSubmit · PreToolUse → 처리: 로드 때 숨은 문자 · 양방향 제어 · 위험 지시를 검사해 걸리면
+#   잠금 파일을 쓰고, 이후 프롬프트 · 도구 호출에서 잠금이 있으면 차단 → 출력: 차단 또는 통과
+# [확인] hooks/test_instructions_audit.py 외 50개, 커버리지 100%.
+# [한계] InstructionsLoaded 는 결정 제어가 없어 그 시점에는 막지 못한다 — 다음 프롬프트 · 도구 호출에서야 막는다. 패턴 기반이라 새 형태의 지시는 놓칠 수 있다.
 """InstructionsLoaded (matcher: any) + UserPromptSubmit + PreToolUse
 Audit CLAUDE.md / .claude/rules/*.md content as it loads and lock the
 session on hidden or hostile directives: invisible-Unicode smuggling

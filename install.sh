@@ -8,6 +8,13 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-21'
 # ---
+# [왜] 훅 스크립트와 설정을 손으로 복사하면 설치본과 저장소가 자주 어긋났다(upkeep DRAFT-11). 다시 돌려도 안전한 설치 한 번으로 맞추려고 만들었다.
+# [동작] 입력: 없음(-h 는 사용법) → 처리: hooks/*.py · workflow_guide.md · work_order.py 를
+#   ~/.claude/hooks/claude-code-agile-hooks/ 에 복사하고 scripts/merge_settings.py 로 settings.hooks.json 을
+#   ~/.claude/settings.json 에 더함 → 출력: 설치 로그, ~/.claude/CLAUDE.md 는 쓰지 않음
+# [확인] hooks/test_workflow_guide.py 등이 가짜 HOME 에서 실행해 확인한다(CLAUDE.md 를 쓰지 않음 · 안내문 복사). 실사용: 2026-11-26 유저가
+#   설치(TASK-78).
+# [한계] 유저가 직접 실행한다(에이전트는 ~/.claude 를 바꾸지 않음). 원격 설치 진입점이라 sh 로 남는다(decision-26). 저장소에서 지운 파일은 설치본에서 지우지 않는다.
 # Installs claude-code-agile-hooks globally: copies hook scripts and the workflow guide
 # (hooks/workflow_guide.md, printed by session_start.py on every session) to
 # ~/.claude/hooks/claude-code-agile-hooks, and merges settings.hooks.json into

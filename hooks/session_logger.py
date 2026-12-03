@@ -9,6 +9,12 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 세션에서 무엇을 했는지(프롬프트 · 건드린 파일 · 실행한 명령) 나중에 되짚을 기록이 없었다. karanb192/claude-code-hooks 의 session-logger(MIT)를
+#   옮기고, 프롬프트 기록은 이 저장소에서 더했다.
+# [동작] 입력: SessionStart · UserPromptSubmit · PostToolUse · SessionEnd → 처리: 이벤트마다 cwd · 브랜치 · 프롬프트 · 파일 · 명령을
+#   비밀값을 가린 뒤 기록 → 출력: JSONL 로그(CC_SESSION_LOG_DIR 로 위치 변경)
+# [확인] hooks/test_session_logger.py 11개, 커버리지 100%.
+# [한계] 비밀값 가리기는 패턴 기반 best-effort 다. 로그를 지우는 코드는 없어 계속 쌓인다.
 """SessionStart + UserPromptSubmit + PostToolUse + SessionEnd
 Writes a durable JSONL log of everything that happens in a session: cwd, git
 branch, every prompt submitted, every file touched, every bash command run

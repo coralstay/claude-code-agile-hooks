@@ -9,6 +9,10 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 세션 동안 어떤 파일을 읽느라 컨텍스트를 많이 썼는지 알 수 없었다. karanb192/claude-code-hooks 의 context-hogs(MIT)를 옮겨 왔다.
+# [동작] 입력: PostToolUse(Read|Grep|Glob|Bash) 결과 → 처리: 응답 글자 수 / 4 로 토큰을 어림해 파일별로 합산 → 출력: 파일별 소비 순위 기록
+# [확인] hooks/test_context_hogs.py 12개, 커버리지 100%.
+# [한계] 토크나이저를 쓰지 않는 어림값이라 정확한 토큰 수가 아니다(표준 라이브러리만 쓰기 위한 선택) — 상대 순위용이다.
 """PostToolUse (matcher: Read|Grep|Glob|Bash)
 Per-file context-cost leaderboard: attributes each tool result's approximate
 token cost to the file(s) it loaded, so you can see which files cost the

@@ -8,6 +8,13 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-21'
 # ---
+# [왜] 워크플로 안내문을 ~/.claude/CLAUDE.md 에 마커 블록으로 넣던 방식은 훅 설치본과 어긋나고 사람이 알아보기 어려웠다(TASK-76). 새 세션마다 같은 안내를 확실히 받게 해야
+#   했다.
+# [동작] 입력: SessionStart 페이로드(cwd) → 처리: 설치본 옆 workflow_guide.md 를 읽어 프론트매터를 떼고 항상 출력, cwd 가 backlog 프로젝트면
+#   backlog overview 와 무결성 점검 결과를 덧붙임 → 출력: additionalContext(안내문 + overview), backlog doctor 는 systemMessage
+# [확인] hooks/test_session_start.py · test_workflow_guide.py · test_workflow_guide_owner.py 30개, 커버리지 100%. 실사용:
+#   2026-11-26 설치 뒤 새 세션에서 안내문 수신을 유저가 확인(TASK-76 · 78).
+# [한계] 안내문은 30줄 상한(테스트)이고 자세한 규칙은 README 를 가리킨다. 다른 개인 훅(standup · bounty board)의 출력과 합쳐 SessionStart 컨텍스트가 커진다.
 """SessionStart: brief Claude with the workflow guide on every session and,
 if cwd is a backlog.md project, with the official workflow overview and
 any integrity issues. Cannot block (SessionStart doesn't support it) - this

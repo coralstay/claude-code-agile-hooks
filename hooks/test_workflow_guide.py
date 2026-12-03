@@ -7,6 +7,11 @@
 # created_date: '2026-11-21'
 # updated_date: '2026-11-22'
 # ---
+# [왜] 안내문을 CLAUDE.md 마커 블록으로 넣던 방식이 설치본과 어긋나고 알아보기 어려웠다(TASK-76).
+# [동작] 준비: 저장소의 안내문 · README, 가짜 HOME → 실행: session_start 를 함수 · subprocess 로, install.sh 를 bash 로 실행 → 단언: 안내문
+#   내용 · 30줄 상한 · README 대응, 매 세션 출력, CLAUDE.md 를 쓰지 않음
+# [확인] 이 파일 자체 — 테스트 15개. 2026-12-04 전체 스위트 통과(TASK-79 Notes).
+# [한계] 안내문을 Claude 가 실제로 따르는지는 보지 않는다(새 세션 수신은 사람이 확인).
 # TASK-76: 워크플로 안내문을 훅과 함께 배달한다(session_start가 매 세션 출력, CLAUDE.md 블록 대신)
 #
 # The guide (hooks/workflow_guide.md) is installed next to the hooks and

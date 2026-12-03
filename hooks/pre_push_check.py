@@ -8,6 +8,13 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-18'
 # ---
+# [왜] 끝나지 않은 카드의 브랜치가 원격에 올라가 리뷰 · 병합 대상이 되는 것을 막아야 했다(Phase 4.3). if 필터로 걸었을 때 /usr/bin/git push 가 그대로 통과한 것을
+#   2026-10-04 실측해 필터를 없앴다(TASK-46).
+# [동작] 입력: PreToolUse(Bash) 명령 → 처리: 명령 위치의 git push 를 골라 대상 저장소 · 브랜치를 정하고, task/<ID> 브랜치면 그 카드가 Done 이고 Final
+#   Summary 가 있는지 확인 → 출력: 통과 또는 차단(exit 2) + 사유
+# [확인] hooks/test_pre_push_check.py · test_target_repo.py 72개, 커버리지 100%. 실사용: 2026-11 TASK-79 이전 카드들에서 Done 전
+#   push 를 막았다.
+# [한계] task/ 가 아닌 브랜치(docs/ · chore/)는 카드 검사 없이 통과한다. 카드 내용(요약이 사실인지)은 보지 않는다.
 """PreToolUse (matcher: Bash, no `if` filter)
 Phase 4.3: only push a task/<ID> branch once that task is Done and carries
 a final summary.

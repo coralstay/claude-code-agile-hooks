@@ -8,6 +8,11 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 열린 카드가 많아지면 무엇을 동시에, 무엇을 순서대로 해야 하는지 매번 손으로 따져야 했다(TASK-60).
+# [동작] 입력: backlog/tasks/*.md 프론트매터의 status · dependencies → 처리: 미완료 카드로 의존 그래프를 만들어 단계별로 나누고 입력 해시를 계산 → 출력:
+#   backlog/work-order.md(병렬 · 순차 순서와 해시)
+# [확인] scripts/test_work_order.py 27개, 커버리지 100%. 실사용: ~/githubs/bin/work-order 로 모든 백로그 저장소에서 승격 · 착수 전에 돈다.
+# [한계] 의존(dependencies)만 보고 우선순위 · 크기는 보지 않는다. 순환 의존이 있으면 순환 하나를 보여 주고 exit 1, 파일을 쓰지 않는다.
 """TASK-60: writes backlog/work-order.md - the order in which the open
 tasks of a backlog.md project can be worked on.
 

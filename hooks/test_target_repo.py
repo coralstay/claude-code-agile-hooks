@@ -7,6 +7,11 @@
 # created_date: '2026-11-18'
 # updated_date: '2026-11-18'
 # ---
+# [왜] 게이트가 세션 위치로 판정해 다른 저장소를 겨눈 명령을 잘못 막거나 놓쳤다(TASK-75).
+# [동작] 준비: 백로그 저장소 · 일반 저장소 · 하위 디렉터리 · worktree 를 임시로 만듦 → 실행: cd · git -C · 변수 경로 명령을 훅 사본마다 넣음 → 단언: 명령이 겨누는
+#   저장소로 판정하고 변수 경로는 거부
+# [확인] 이 파일 자체 — 테스트 35개. 2026-12-04 전체 스위트 통과(TASK-79 Notes).
+# [한계] 알려진 경로 지정 방식(cd · git -C · BACKLOG_CWD)만 본다.
 # TASK-75: 게이트를 세션 cwd가 아니라 명령 · 파일의 대상 저장소로 판정한다(cd · git -C · BACKLOG_CWD · 하위 디렉터리 · 워크트리, 모르면 거부)
 #
 # The shared helpers (project_root / is_backlog_project, command_target_dir /

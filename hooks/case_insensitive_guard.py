@@ -9,6 +9,12 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] macOS(APFS 기본)처럼 대소문자를 구분하지 않는 파일 시스템에서 rm -rf content 가 Content 까지 지울 수 있다. karanb192/claude-code-hooks 의
+#   case-insensitive-guard(MIT)를 옮겨 왔다.
+# [동작] 입력: PreToolUse(Bash) 명령 → 처리: rm -rf 류 삭제 대상과 대소문자만 다른 항목이 같은 디렉터리에 있는지 os.listdir 로 확인 → 출력: 있으면 차단(exit
+#   2), 없으면 통과
+# [확인] hooks/test_case_insensitive_guard.py 16개, 커버리지 100%.
+# [한계] 파일 시스템의 실제 대소문자 설정은 묻지 않는다 — 대소문자 구분 볼륨에서도 비슷한 이름이 있으면 막는다(감수한 오탐).
 """PreToolUse (matcher: Bash)
 Stop `rm -rf content` from destroying `Content` on a case-insensitive
 filesystem (APFS default on macOS, exFAT, NTFS). Ported from

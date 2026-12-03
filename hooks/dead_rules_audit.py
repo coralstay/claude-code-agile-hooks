@@ -9,6 +9,13 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] CLAUDE.md 에 적은 규칙 중 어떤 것이 실제로 무시되는지 알 수 없어, 훅으로 올릴 규칙을 고를 근거가 없었다. karanb192/claude-code-hooks 의
+#   dead-rules-audit(MIT)를 옮겨 왔다.
+# [동작] 입력: SessionStart · PostToolUse(Edit|Write) · SessionEnd → 처리: CLAUDE.md 에서 명령형 줄을 규칙으로 뽑아 편집 뒤 테스트 · lint
+#   성공 여부로 준수를 어림해 집계 → 출력: 규칙별 스코어카드, 자주 무시되는 규칙 표시
+# [확인] hooks/test_dead_rules_audit.py 11개, 커버리지 100%.
+# [한계] 규칙 추출과 '지켰다' 판정 모두 휴리스틱이다 — 사람의 주의를 끌기 위한 대략적 점수이지 정확한 준수 엔진이 아니다. 2026-11-21 ~/.claude/CLAUDE.md 를 지운
+#   뒤로는 읽을 규칙이 줄었다.
 """SessionStart + PostToolUse(Edit|Write) + SessionEnd
 CLAUDE.md compliance scorecard: tallies which rules Claude actually follows
 vs. ignores as it edits, and flags chronically-ignored rules to promote into

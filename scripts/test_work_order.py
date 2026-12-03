@@ -7,6 +7,10 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 작업 순서를 손으로 따지다 의존을 빠뜨렸다(TASK-60).
+# [동작] 준비: 임시 backlog/tasks 카드(상태 · 의존) → 실행: work_order 단계 분류 · 파일 쓰기 → 단언: 병렬 · 순차 단계, 입력 해시, 순환이면 exit 1
+# [확인] 이 파일 자체 — 테스트 27개. 2026-12-04 전체 스위트 통과(TASK-79 Notes).
+# [한계] 실제 backlog CLI 가 만든 카드 형식 변화는 덮지 않는다(프론트매터를 직접 읽는다).
 """Tests for scripts/work_order.py (TASK-60#1).
 
 The script reads incomplete tasks' `dependencies` from backlog/tasks/*.md

@@ -8,6 +8,10 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 어시스턴트가 하네스 예약 태그(유저가 ! 로 실행한 명령 표시 등)를 스스로 출력하면 '유저가 실행했다'는 기록이 위조된다(TASK-30).
+# [동작] 입력: Stop 페이로드의 마지막 어시스턴트 메시지 → 처리: 펜스 · 인라인 코드 밖의 예약 태그를 찾음 → 출력: 있으면 턴 종료 차단(exit 2) + 정정 요구, 없으면 통과
+# [확인] hooks/test_reserved_tag_guard.py 30개, 커버리지 100%.
+# [한계] 알려진 예약 태그 목록만 본다. 코드 블록 안의 태그는 일부러 허용한다.
 """Stop
 TASK-30: block the turn from ending when the assistant's own final message
 contains harness-reserved tags (the ones Claude Code uses to mark output the

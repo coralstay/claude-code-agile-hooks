@@ -9,6 +9,11 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 어제 무엇을 했고 무엇이 남았는지 다음 세션에서 다시 꺼내 볼 방법이 없었다. karanb192/claude-code-hooks 의 standup-autopilot(MIT)를 옮겨 왔다.
+# [동작] 입력: SessionStart(startup) · Stop · SessionEnd → 처리: session_logger.py 로그에서 그날 파일 · 명령 · 카드 활동을 모아 기록하고,
+#   다음 시작 때 전날 미해결 항목을 다시 넣음 → 출력: ~/.claude/hooks-logs/standup/<날짜>.md, SessionStart additionalContext
+# [확인] hooks/test_standup_autopilot.py 10개, 커버리지 100%.
+# [한계] session_logger.py 로그에 기댄다. SessionStart 출력이 커지는 원인 중 하나다.
 """SessionStart(startup) + Stop + SessionEnd
 Writes a daily standup from what the agent actually did across sessions:
 captures files touched, bash commands run, and tasks worked on from

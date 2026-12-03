@@ -7,6 +7,11 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 에이전트 키로 서명한 Plan-Approved 커밋을 사람 승인으로 오인하면 계획 승인 게이트가 무너진다(TASK-72).
+# [동작] 준비: 실제 ssh 키 · allowed_signers · 임시 저장소 → 실행: 사람 키 · 에이전트 키로 서명한 커밋을 만들어 판정 함수 실행 → 단언: humanSigners 지문
+#   키의 서명만 인정
+# [확인] 이 파일 자체 — 테스트 18개. 2026-12-04 전체 스위트 통과(TASK-79 Notes).
+# [한계] Secretive 같은 하드웨어 키 에이전트 없이 파일 키로만 확인한다.
 # TASK-72: 사람 서명 판정을 사람 키 지문으로 고정한다(allowed_signers · humanSigners · 로컬 allowedSignersFile 우회 차단)
 #
 # Real git repos and throwaway ssh-keygen keys. Each test gets its own $HOME

@@ -8,6 +8,11 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] jq 의 객체 병합(.[0] * .[1])은 배열을 통째로 바꿔, 설치할 때 같은 이벤트에 걸린 다른 도구의 훅이 지워졌다.
+# [동작] 입력: ~/.claude/settings.json 과 settings.hooks.json → 처리: (이벤트, matcher, 명령)으로 훅 항목을 식별해 없는 것만 더하고, 훅이 아닌
+#   최상위 키는 건드리지 않음 → 출력: 병합된 settings.json(중복 없음, 다시 돌려도 같음)
+# [확인] scripts/test_merge_settings.py 35개, 커버리지 100%. 실사용: install.sh 가 매 설치마다 부른다.
+# [한계] 더하기만 한다 — 저장소에서 지운 훅은 설치본에서 지워지지 않는다(사람이 지워야 함).
 """Additive merge of settings.hooks.json into ~/.claude/settings.json (used by install.sh).
 
 Usage: merge_settings.py <settings.json> <settings.hooks.json>

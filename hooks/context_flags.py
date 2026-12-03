@@ -8,6 +8,12 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 훅은 Claude Code 페이로드에 필드를 더할 수 없어, 다른 훅이 '방금 압축됐는가 · 병렬 세션인가' 같은 세션 상태를 알 방법이 없었다(TASK-31).
+# [동작] 입력: SessionStart · PreCompact · Stop 페이로드 → 처리: 세션별 플래그 파일($CC_HOOK_FLAGS_DIR/<session_id>.json)에
+#   post_compact · 압축 trigger · parallel_session 등을 갱신 → 출력: 파일(차단 없음)
+# [확인] hooks/test_context_flags.py 외 68개, 커버리지 100%.
+# [한계] 같은 이벤트의 다른 훅과 병렬로 돌아 쓰기 순서가 보장되지 않는다 — 그래서 block_stop_if_dirty.py 는 이 파일 대신 Stop 페이로드를 직접 읽는다. 읽는 쪽은 없는
+#   키를 '모름'으로 다뤄야 한다.
 """SessionStart + PreCompact + Stop
 TASK-31 "context flags": hooks can't add fields to Claude Code's own hook
 payload, so this hook keeps a tiny per-session flag file that other hooks

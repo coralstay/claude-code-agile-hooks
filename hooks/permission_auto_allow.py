@@ -8,6 +8,11 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 아무것도 바꿀 수 없는 읽기 호출(ls · git status 등)에도 권한 프롬프트가 떠 작업이 자주 멈췄다.
+# [동작] 입력: PermissionRequest → 처리: Read · Glob · Grep 은 허용, Bash 는 메타문자 없는 한 줄 명령 중 허용 목록(ls · pwd · cat · head
+#   · git status|log|diff|show|branch|remote 등)만 허용 → 출력: 허용 또는 아무것도 출력하지 않음(일반 프롬프트로 넘어감). 거부는 하지 않는다.
+# [확인] hooks/test_permission_auto_allow.py 8개, 커버리지 100%.
+# [한계] find · cat 처럼 허용 목록에 있어도 큰 출력을 낼 수 있다. 자동 허용을 더 좁히는 일은 DRAFT-8 로 남아 있다(RAIL-018).
 """PermissionRequest
 Auto-allow permission requests for read-only tools and commands, so Claude
 Code doesn't stop to ask about calls that cannot change anything.
