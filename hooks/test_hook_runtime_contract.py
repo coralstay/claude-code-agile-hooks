@@ -7,6 +7,10 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 저장소에서 통과해도 설치본 형태로는 import 경로 · 실행 권한 차이로 깨질 수 있다.
+# [동작] 준비: 설치와 같은 배치의 임시 디렉터리 → 실행: 훅을 실제 subprocess 로 실행 → 단언: 표준 입력 JSON 을 읽고 정해진 종료 코드로 끝난다
+# [확인] 이 파일 자체 — 테스트 8개. 2026-12-04 전체 스위트 통과(TASK-79 Notes).
+# [한계] 실제 Claude Code 를 띄우지는 않는다 — 실행 계약(입력 · 종료 코드)만 본다.
 """TASK-43: contract between settings.hooks.json and the hook files as
 Claude Code really runs them.
 

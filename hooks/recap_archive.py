@@ -8,6 +8,11 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] Claude Code 가 세션에 돌아왔을 때 보여 주는 회색 요약(away_summary)이 트랜스크립트와 함께 cleanupPeriodDays(기본 30일) 뒤에 지워졌다(TASK-44).
+# [동작] 입력: SessionStart · SessionEnd → 처리: 트랜스크립트의 away_summary 기록을 이미 보관한 것(uuid)은 건너뛰고 보관본에 더함 → 출력:
+#   $CC_RECAP_ARCHIVE_DIR/recap-archive.jsonl(추가 전용)
+# [확인] hooks/test_recap_archive.py 37개, 커버리지 100%.
+# [한계] 트랜스크립트의 away_summary 형식에 기댄다. 보관본은 지우지 않아 계속 커진다.
 """SessionStart + SessionEnd
 TASK-44: keep Claude Code's session recaps beyond the transcript cleanup.
 

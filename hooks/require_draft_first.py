@@ -8,6 +8,11 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-18'
 # ---
+# [왜] 새 일이 사람 검토 없이 바로 task 로 만들어졌다 — draft 로 들어와 검토 뒤 승격돼야 한다(TASK-29 A).
+# [동작] 입력: PreToolUse(Bash) → 처리: 명령 위치의 backlog task create(환경 변수 · 래퍼 뒤 포함)를 찾음 → 출력: 차단(exit 2) + draft 흐름 안내
+#   또는 통과
+# [확인] hooks/test_require_draft_first.py 12개, 커버리지 100%.
+# [한계] backlog MCP 등 CLI 가 아닌 경로로 만든 카드는 보지 못한다 — require_implementation_plan.py 가 In Progress 때 두 번째로 막는다.
 """PreToolUse (matcher: Bash)
 TASK-29 (A): in a backlog.md project, new work must enter as a draft
 (`backlog draft create`) and only become a task through

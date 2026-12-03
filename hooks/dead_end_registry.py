@@ -9,6 +9,11 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 시도했다 되돌린 접근을 다음 턴이나 다음 세션에서 다시 시도하는 일이 있었다. karanb192/claude-code-hooks 의 dead-end-registry(MIT)를 옮겨 왔다.
+# [동작] 입력: UserPromptSubmit(되돌림 · 막다른 길을 말하는 프롬프트) · PreToolUse(Edit|Write) → 처리: 최근 편집한 파일에 이유와 함께 막다른 길을 등록, 그
+#   파일을 다시 고치려 하면 경고 → 출력: 경고(차단하지 않음)
+# [확인] hooks/test_dead_end_registry.py 12개, 커버리지 100%.
+# [한계] 등록은 유저가 프롬프트로 말할 때만 된다(자동 감지 없음). PreToolUse 는 허용 시 additionalContext 를 못 붙여 경고가 stderr · 디버그 로그에 남는다.
 """UserPromptSubmit + PreToolUse(Edit|Write)
 Remembers approaches that were tried and reverted (with a reason), and warns
 before retrying the same dead end. Ported from karanb192/claude-code-hooks'

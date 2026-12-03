@@ -8,6 +8,11 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-18'
 # ---
+# [왜] 커버리지 게이트가 push 때만 돌아, 커버리지가 떨어진 카드가 Done 으로 옮겨지는 일이 있었다(TASK-62).
+# [동작] 입력: PreToolUse(Bash) backlog task edit <ID> -s Done → 처리: pre_push_coverage_check.py 와 같은 감지 ·
+#   coverageCommand 실행(사본, decision-2 · 3) → 출력: 리포트와 통과 또는 차단(exit 2)
+# [확인] hooks/test_require_coverage_on_done.py 16개, 커버리지 100%.
+# [한계] pre_push_coverage_check.py 와 감지 코드를 복사해 쓴다 — dedup_drift_guard 가 어긋남만 잡는다.
 """PreToolUse (matcher: Bash, no `if` filter)
 TASK-62: the coverage gate also runs when a task is moved to Done, not only
 before a push (pre_push_coverage_check.py). Same nature as that hook, so it

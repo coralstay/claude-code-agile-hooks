@@ -8,6 +8,12 @@
 # created_date: '2026-11-22'
 # updated_date: '2026-11-22'
 # ---
+# [왜] 충돌 병합을 마무리하는 커밋이 backlog_commit_scope 에 막혀 source-header TASK-42 가 멈췄다(TASK-77). 병합 예외가 실제 git 상태에서 맞게 도는지
+#   지켜야 한다.
+# [동작] 준비: 임시 저장소에 상태 전환 · 코드 · work-order.md 충돌을 만든 실제 병합 → 실행: 훅 main 에 git commit 페이로드 → 단언: MERGE_HEAD 가 있으면
+#   통과, 같은 스테이징이 병합 밖이면 거부, MERGE_HEAD 확인 실패면 검사
+# [확인] 이 파일 자체 — 테스트 6개. 2026-12-04 전체 스위트 통과(TASK-79 Notes).
+# [한계] cherry-pick · rebase 진행 중은 덮지 않는다(훅도 예외를 두지 않음).
 # TASK-77: backlog_commit_scope 가 충돌 병합을 마무리하는 커밋(MERGE_HEAD)은 막지 않는다
 #
 # Each test builds a throwaway repository with a real conflicting merge: a

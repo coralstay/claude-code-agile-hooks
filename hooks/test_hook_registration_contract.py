@@ -7,6 +7,10 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] if: Bash(git *) 필터로 건 훅이 /usr/bin/git · FOO=1 git 같은 호출을 놓친 일(TASK-37 · 39 · 46)이 다시 생기지 않게 하려고.
+# [동작] 준비: settings.hooks.json 의 등록 항목 → 실행: 훅마다 다루는 명령과 matcher · if 필터를 대조 → 단언: 경로 붙은 호출을 놓치는 필터가 없다
+# [확인] 이 파일 자체 — 테스트 12개. 2026-12-04 전체 스위트 통과(TASK-79 Notes).
+# [한계] 등록 형식만 보고 Claude Code 의 실제 필터 해석은 문서 · 2026-10-04 실측에 기댄다.
 """TASK-46: contract between settings.hooks.json's `if` filters and the
 commands each hook is built to act on.
 

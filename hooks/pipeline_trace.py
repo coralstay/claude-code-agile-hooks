@@ -8,6 +8,12 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 세션이 '계획 → 사람 검토 → draft → 검증 → 커밋 → 승격' 흐름을 지켰는지 한곳에서 볼 수 없었고, 계획 없이 바로 편집한 세션도 알아채지 못했다(TASK-32).
+# [동작] 입력: UserPromptSubmit · PostToolUse · Stop → 처리: plan mode 진입 · 승인, draft · 커밋 · 승격 · 편집을 세션별
+#   파일($CC_PIPELINE_DIR/<session_id>.json)에 기록, Stop 때 계획 기록 없이 프로젝트 파일을 고쳤으면 한 번 경고 → 출력: 기록 파일과 경고(차단 없음)
+# [확인] hooks/test_pipeline_trace.py 외 91개, 커버리지 100%.
+# [한계] 관찰 · 기록만 한다 — 강제는 require_draft_first.py · backlog_commit_scope.py 가 맡는다. plan mode 판정은 Claude Code 이벤트에
+#   기댄다.
 """UserPromptSubmit + PostToolUse + Stop
 TASK-32: observe-and-record (never block) the work pipeline
 "plan mode -> human review -> auto mode -> draft -> verify -> commit ->

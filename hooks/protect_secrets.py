@@ -9,6 +9,12 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 에이전트가 .env · SSH 키 · 클라우드 자격 증명을 읽거나 내보낼 위험을 막으려고 karanb192/claude-code-hooks 의 protect-secrets(MIT)를 옮겨
+#   왔다. Read 도구뿐 아니라 Bash 의 grep · cat · cp 로 우회하는 실제 구멍을 upstream 이 막은 것을 따랐다.
+# [동작] 입력: PreToolUse(Read|Edit|Write|Bash) → 처리: 경로와 Bash 명령의 인자를 보호 패턴(.env · id_* · credentials · keystore
+#   등)과 대조 → 출력: 차단(exit 2) + 사유 또는 통과
+# [확인] hooks/test_protect_secrets.py 21개, 커버리지 100%. 2026-09-19 upstream main 과 다시 맞췄다.
+# [한계] 경로 · 이름 패턴 대조라 이름을 바꾼 비밀 파일이나 스크립트 안에서 읽는 경우는 놓칠 수 있다(DRAFT-2).
 """PreToolUse (matcher: Read|Edit|Write|Bash)
 Prevent reading, modifying, or exfiltrating secret files (.env, SSH keys,
 cloud credentials, keystores). Ported from karanb192/claude-code-hooks'

@@ -9,6 +9,12 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 에이전트가 만든 PR 이 몇 번의 프롬프트와 어떤 테스트를 거쳐 나왔는지 PR 만 봐서는 알 수 없었다. karanb192/claude-code-hooks 의
+#   pr-provenance-stamp(MIT)를 옮겨 왔다.
+# [동작] 입력: PreToolUse(Bash, gh pr create*) 명령 → 처리: 세션의 프롬프트 수 · 테스트 실행 · 에이전트가 쓴 파일 수를 모아 --body/--body-file 뒤에
+#   붙이도록 명령 문자열을 고침 → 출력: 바뀐 명령(updatedInput)
+# [확인] hooks/test_pr_provenance_stamp.py 외 39개, 커버리지 100%.
+# [한계] 명령 문자열을 직접 고치므로 본문을 변수 · 다른 파일로 넘기는 복잡한 호출은 그대로 둔다. PR 만든 뒤 본문을 고치지는 않는다.
 """PreToolUse (matcher: Bash, if: Bash(gh pr create*))
 Stamps a provenance receipt (prompt count, tests run, agent-authored file
 count) into the PR body when Claude runs `gh pr create`. Ported from

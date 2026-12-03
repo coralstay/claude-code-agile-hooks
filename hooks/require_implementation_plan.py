@@ -8,6 +8,12 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-18'
 # ---
+# [왜] 계획 없이 승격 · 착수하거나, 에이전트가 스스로 계획을 승인한 것처럼 진행하는 일을 막아야 했다(TASK-58).
+# [동작] 입력: PreToolUse(Bash) draft promote · -s "In Progress" → 처리: 카드에 SOAP 구현 계획 · AC · DoD 가 있는지, In Progress
+#   때는 human-signers 지문의 키로 서명한 Plan-Approved: <ID> 커밋이 있는지 확인 → 출력: 통과 또는 차단(exit 2) + 빠진 항목
+# [확인] hooks/test_require_implementation_plan.py · test_human_signature.py 62개, 커버리지 100%. 실사용: 2026-11 모든 카드가
+#   유저 서명 뒤에만 시작됐다.
+# [한계] 계획 내용의 질은 보지 않는다(빈 칸 여부만). 수동 검증 서명(Manual-Verified) 게이트는 아직 없다(TASK-73).
 """PreToolUse (matcher: Bash, no `if` filter)
 TASK-58: no promotion or start without an implementation plan.
 

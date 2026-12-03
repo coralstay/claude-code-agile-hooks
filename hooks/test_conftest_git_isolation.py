@@ -7,6 +7,11 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 테스트 커밋이 사용자 서명 설정을 물려받아 무작위로 실패하고 Touch ID 를 띄웠다(TASK-74). conftest 격리가 실제로 그 오염을 막는지 지켜야 한다.
+# [동작] 준비: 서명 설정(GIT_CONFIG_COUNT 등)을 오염시킨 환경 → 실행: 안쪽 pytest 세션을 돌려 그 안에서 git commit → 단언: 서명 없이 커밋되고 테스트가 끝나면
+#   환경이 돌아온다
+# [확인] 이 파일 자체 — 테스트 4개. 2026-12-04 전체 스위트 통과(TASK-79 Notes).
+# [한계] 알려진 환경 변수 설정만 막는다 — 다른 방식의 전역 설정 주입은 덮지 않는다.
 # TASK-74: hooks/conftest.py가 테스트의 git 하위 프로세스를 사용자 전역 · 시스템 · 환경 변수 git 설정에서 격리한다
 #
 # The outer test pollutes the environment the way a real signing setup does

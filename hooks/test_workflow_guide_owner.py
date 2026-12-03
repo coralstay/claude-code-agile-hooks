@@ -8,6 +8,10 @@
 # created_date: '2026-11-26'
 # updated_date: '2026-11-26'
 # ---
+# [왜] 저장소를 에이전트별로 나눈 뒤(decision-25) Claude 가 남의 담당 저장소를 실수로 고칠 수 있었다(TASK-78).
+# [동작] 준비: 안내문 · README 텍스트 → 실행: 문구 · 줄 수 검사 → 단언: workspace owner 명령 · 읽기만 규칙이 있고 담당 표를 옮겨 적지 않았다
+# [확인] 이 파일 자체 — 테스트 4개. 2026-12-04 전체 스위트 통과(TASK-79 Notes).
+# [한계] 안내만 검사한다 — 남의 담당 저장소 편집을 훅으로 막지는 않는다.
 # TASK-78: 워크플로 안내문에 저장소별 담당 규칙 한 줄 — Claude 담당이 아닌 저장소는 편집하지 않는다
 #
 # The owner table lives in dev-toolchain workspace/repos.tsv (decision-25).

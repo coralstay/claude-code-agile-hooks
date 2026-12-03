@@ -8,6 +8,11 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 커버리지가 떨어진 채 push 돼도 아무도 숫자를 보지 않았다. 퍼센트를 지어내지 않고 실제 측정 결과만 보이게 하려고 만들었다(TASK-62 에서 감지된 언어는 필수로).
+# [동작] 입력: PreToolUse(Bash) git push → 처리: 프로젝트 설정의 coverageCommand 를 돌려 실제 리포트를 보이고, 언어를 감지했는데 coverageCommand
+#   가 없거나 명령이 실패 · 리포트가 없으면 차단 → 출력: 리포트와 통과 또는 차단(exit 2)
+# [확인] hooks/test_pre_push_coverage_check.py 47개, 커버리지 100%. 실사용: 이 저장소의 매 push 가 이 게이트를 지난다.
+# [한계] 판정 기준 저장소를 세션 위치로 정하는 부분이 남아 있다(TASK-75 잔여). 자동 허용 범위를 더 좁히는 일은 DRAFT-8. push 마다 전체 커버리지를 돌려 느리다(감수).
 """PreToolUse (matcher: Bash, no `if` filter)
 Coverage gate (opt-in, and mandatory for detected languages since TASK-62 -
 see below): if the project's .claude-code-agile-hooks.json (or the legacy

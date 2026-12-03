@@ -8,6 +8,12 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-18'
 # ---
+# [왜] 카드가 In Progress 인데 커밋하지 않은 변경을 남긴 채 턴이 끝나 '작은 단위 커밋' 규칙이 지켜지지 않았다(Phase 3-4b).
+# [동작] 입력: Stop 페이로드(cwd · background_tasks) → 처리: 세션 위치의 git 최상위가 backlog 프로젝트이고 In Progress 카드가 있고 git status
+#   가 비어 있지 않으면 차단, 백그라운드 작업이 돌고 있으면 통과 → 출력: 차단(exit 2) + 메시지 또는 통과
+# [확인] hooks/test_block_stop_if_dirty.py 외(중복 함수 · 설정 병합 테스트 포함 105개), 커버리지 100%.
+# [한계] 지금 커밋할 수 있는 상태인지(main + 진행 중 카드면 커밋 훅이 막음)는 보지 않아 막다른 길이 생긴 적이 있다(2026-11-29 팩토리 TASK-19, DRAFT-12). 판정은
+#   변경이 있는 저장소가 아니라 세션 위치 기준이다.
 """Stop
 Phase 3-4b: don't let Claude end its turn with uncommitted changes while a
 task is In Progress - forces the small-commit loop to actually finish.

@@ -9,6 +9,14 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 에이전트가 main 에 직접 push 하거나 강제 push · 파괴적 gh 명령(저장소 삭제 · PR 병합 등)을 실행할 위험을 막으려고 karanb192/claude-code-hooks 의
+#   git-safety(MIT)를 옮겨 왔다. if: Bash(git *) 필터로는 /usr/bin/git push 가 빠져 필터 없이 건다(TASK-37).
+# [동작] 입력: PreToolUse(Bash) 명령 → 처리: 명령 위치의 git · gh 호출을 골라 basename 으로 맞추고, push 대상이 main/master 인지 git
+#   ls-remote 로 확인 · 파괴적 gh 하위 명령 대조 → 출력: 차단(exit 2) + 사유 또는 통과. 확인할 수 없으면 보수적으로 막는다.
+# [확인] hooks/test_pre_git_safety_check.py 71개, 커버리지 100%. 실사용: 2026-11 이 세션에서 main 직접 push 와 gh pr merge 를 막아 PR
+#   병합은 사람이 하게 했다.
+# [한계] gh api · GraphQL 로 main 에 직접 쓰는 경로(merges · git/refs · contents PUT · 자동 병합)는 아직 막지 않는다(DRAFT-10). 원격 확인이
+#   SSH 실패로 안 되면 정상 push 도 막힌다.
 """PreToolUse (matcher: Bash, no `if` filter)
 TASK-37: registered without `if: Bash(git *)` on purpose - that permission-rule
 filter matches the command text, so `/usr/bin/git push origin main` would never

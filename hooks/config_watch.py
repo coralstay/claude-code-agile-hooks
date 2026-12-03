@@ -9,6 +9,12 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 에이전트가 아닌 다른 프로그램(예: 악성 의존성의 postinstall)이 세션 중에 settings.json 을 바꿔도 알 수 없었다. karanb192/claude-code-hooks 의
+#   config-watch(MIT)를 옮겨 왔다(에이전트 자신의 편집은 config_guard.py 가 맡음).
+# [동작] 입력: ConfigChange 이벤트 → 처리: 알려진 필드를 방어적으로 읽고 원본 이벤트 전체를 로그에 남김, CONFIG_WATCH_BLOCK=true 면 차단 → 출력: 경고 또는
+#   차단. policy_settings 는 경고만 한다.
+# [확인] hooks/test_config_watch.py 7개, 커버리지 100%.
+# [한계] ConfigChange 페이로드 형식이 upstream 에도 다 문서화돼 있지 않아 모르는 필드는 해석하지 않고 로그로만 남긴다.
 """ConfigChange (matcher: user_settings|project_settings|local_settings|policy_settings|skills)
 Make every mid-session config change loudly visible (default) or block it
 outright with CONFIG_WATCH_BLOCK=true. Catches out-of-band settings.json

@@ -9,6 +9,12 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 테스트를 고치는 대신 지우거나 이름을 바꾸거나 skip 으로 꺼서 '가짜 그린'을 만드는 일을 막으려고 karanb192/claude-code-hooks 의
+#   protect-tests(MIT)를 옮겨 왔다.
+# [동작] 입력: PreToolUse(Bash|Edit|Write) → 처리: 테스트 파일 삭제 · 테스트답지 않은 이름으로의 이동 · skip/xfail 데코레이터 추가를 찾음 → 출력:
+#   차단(exit 2) + 사유 또는 통과
+# [확인] hooks/test_protect_tests.py 18개, 커버리지 100%. 실사용: 2026-12-04 TASK-79 에서 실패하는 새 테스트를 옆으로 옮겨 커밋하려던 것을 막았다.
+# [한계] 테스트 내용을 약하게 바꾸는 것(단언 지우기 등)은 보지 않는다. 정당한 이동도 막혀 사람이 판단해야 한다.
 """PreToolUse (matcher: Bash|Edit|Write)
 Stop "fake green": block deleting a test file, renaming a test file away
 from a test-looking name, or disabling tests via skip/xfail decorators

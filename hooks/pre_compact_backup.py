@@ -8,6 +8,11 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 컨텍스트 압축이 요약에서 빠뜨린 내용은 되찾을 길이 없었다.
+# [동작] 입력: PreCompact 페이로드의 transcript_path → 처리: 트랜스크립트를 바이트 그대로
+#   ~/.claude/hooks-logs/transcript_backups/<session_id>-<UTC 시각>.jsonl 로 복사 → 출력: 백업 파일(항상 exit 0, 압축을 막지 않음)
+# [확인] hooks/test_pre_compact_backup.py 6개, 커버리지 100%. 이 저장소 자체 구현이다.
+# [한계] 같은 초에 두 번 백업하면 덮어쓴다(DRAFT-5). session_id 에 경로 구분자가 있으면 백업 폴더 밖에 쓸 수 있다(DRAFT-6). 백업이 쌓여도 지우지 않는다.
 """PreCompact
 Back up the full session transcript right before compaction discards
 context, so whatever the summary leaves out can still be read later.

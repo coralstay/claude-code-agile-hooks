@@ -8,6 +8,12 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-18'
 # ---
+# [왜] 훅끼리 import 하지 않기로 해 함수를 복사해 쓰는데, 2026-09-18 is_backlog_project() 수정이 한 파일에만 들어가고 나머지 사본 4곳에 퍼지지
+#   않았다(decision-2).
+# [동작] 입력: PreToolUse(Bash, git *) 명령 → 처리: git commit 이면 REGISTRY 의 함수마다 등록된 훅 파일들의 정의가 서로 같은지 비교 → 출력: 어긋나면 커밋
+#   차단(exit 2) + 어긋난 파일 목록
+# [확인] hooks/test_dedup_drift_guard.py · test_dedup_registry.py 외 187개, 커버리지 100%.
+# [한계] 사본이 어긋나는 것을 커밋 때 잡을 뿐 사본 자체를 없애지는 않는다 — 생성 방식(codegen)은 검토만 했다(DRAFT-1). REGISTRY 에 등록하지 않은 복사본은 보지 못한다.
 """PreToolUse (matcher: Bash, if: Bash(git *))
 The 27 hooks in this repo are deliberately self-contained (no shared
 imports between hook files - see require_active_task.py's module

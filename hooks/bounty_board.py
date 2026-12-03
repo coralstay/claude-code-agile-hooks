@@ -9,6 +9,11 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] TODO/FIXME/HACK 부채가 쌓여도 눈에 띄지 않았다. karanb192/claude-code-hooks 의 bounty-board(MIT)를 옮겨 왔다.
+# [동작] 입력: SessionStart · PostToolUse(Edit|Write) → 처리: 표식을 (파일, 줄 내용)으로 기억해 기본 10 + 하루 2 XP(최대 100)로 값을 매기고, 줄이
+#   사라지면 지급 → 출력: 세션 시작 때 상위 현상금 목록(additionalContext)
+# [확인] hooks/test_bounty_board.py 17개, 커버리지 100%.
+# [한계] 줄 내용이 바뀌면 다른 표식으로 본다. 세션 시작 안내문에 더해져 컨텍스트를 쓴다(SessionStart 출력이 커지는 원인 중 하나로 남아 있음).
 """SessionStart + PostToolUse(Edit|Write)
 Prices a repo's TODO/FIXME/HACK debt as aging XP bounties: a marker's value
 grows the longer it sits unaddressed, and clearing one (removing the line

@@ -7,6 +7,11 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-21'
 # ---
+# [왜] jq 병합이 다른 도구의 훅을 지운 일을 되풀이하지 않으려고.
+# [동작] 준비: 기존 사용자 설정과 settings.hooks.json 조합 → 실행: merge_settings 를 함수 · CLI 로 → 단언: 없는 훅만 더하고 다른 키 · 다른 도구 훅은
+#   그대로, 두 번 돌려도 같다
+# [확인] 이 파일 자체 — 테스트 35개. 2026-12-04 전체 스위트 통과(TASK-79 Notes).
+# [한계] 실제 사용자 설정 파일은 쓰지 않는다(임시 파일).
 """Tests for scripts/merge_settings.py (install.sh's settings.json hooks merge).
 
 Run from the repo root together with the hook tests: `uvx pytest -q hooks scripts`.

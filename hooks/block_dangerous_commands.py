@@ -9,6 +9,12 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 에이전트가 rm -rf / · 디스크 포맷 같은 되돌릴 수 없는 명령을 실행할 위험을 막으려고 karanb192/claude-code-hooks 의
+#   block-dangerous-commands(MIT)를 옮겨 왔다. main 강제 push 는 pre_git_safety_check.py 가 맡도록 범위를 줄였다.
+# [동작] 입력: PreToolUse(Bash) 명령 → 처리: HOOK_SAFETY_LEVEL(critical 기본 · high · strict)의 패턴 목록과 대조 → 출력: 걸리면 차단(exit
+#   2) + 사유, 아니면 통과
+# [확인] hooks/test_block_dangerous_commands.py(등록 확인은 test_merge_settings.py 포함 67개), 커버리지 100%.
+# [한계] 정규식 패턴 대조라 변수 · 스크립트 파일 · 다른 인터프리터를 거친 명령은 놓칠 수 있다(DRAFT-2). 모르는 레벨 값은 critical 로 돌아간다.
 """PreToolUse (matcher: Bash)
 Block catastrophic/high-risk shell commands before they run. Ported from
 karanb192/claude-code-hooks' block-dangerous-commands plugin (MIT license),

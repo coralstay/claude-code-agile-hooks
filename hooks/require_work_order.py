@@ -8,6 +8,12 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-18'
 # ---
+# [왜] 승격 뒤 의존 정리와 작업 순서 갱신을 빼먹어 work-order.md 가 실제 카드와 어긋났다(TASK-60).
+# [동작] 입력: PreToolUse(Bash) draft promote · -s "In Progress" → 처리: backlog/work-order.md 가 없거나 기록된 입력 해시가 지금 미완료
+#   카드 · 의존과 다르면 차단 → 출력: 차단(exit 2) + work_order.py 실행 안내 또는 통과
+# [확인] hooks/test_require_work_order.py 18개, 커버리지 100%. 실사용: 2026-11 거의 모든 승격 · 착수 전에 작업 순서를 다시 만들게 했다.
+# [한계] 안내하는 설치본 경로(~/.claude/hooks/…/work_order.py)는 config_guard 가 막는다 — 실제로는 ~/githubs/bin/work-order 로
+#   돈다(upkeep DRAFT-16).
 """PreToolUse (matcher: Bash)
 TASK-60: in a backlog.md project, every promotion is followed by tidying
 dependencies (`backlog task edit <ID> --dep ...`) and regenerating the work

@@ -8,6 +8,12 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-18'
 # ---
+# [왜] backlog 프로젝트에서 카드 없이, 또는 카드를 읽지 않고 파일을 고치는 일을 막아야 했다(Phase 1.8 · 3-0). 2026-09 에는 ~/githubs 에서 엉뚱하게 막는 오탐이
+#   있었다(2026-09-10 수정).
+# [동작] 입력: PreToolUse(Edit|Write) 파일 경로 → 처리: 그 파일의 git 최상위가 backlog 프로젝트면 In Progress 카드가 있고 이번 세션에 backlog
+#   task view 로 읽었는지 확인(TASK-75: 세션 위치가 아니라 파일 기준) → 출력: 통과 또는 차단(exit 2)
+# [확인] hooks/test_require_active_task.py 26개, 커버리지 100%. 실사용: 매 카드 작업에서 task view 를 먼저 하게 했다.
+# [한계] 어느 카드의 일인지는 보지 않는다 — 진행 중 카드가 하나라도 있으면 통과한다. 프로젝트 밖 경로는 대상이 아니다.
 """PreToolUse (matcher: Edit|Write)
 Phase 1.8 + Phase 3-0: don't let Claude edit files in a backlog.md project
 unless a task is In Progress and its content has actually been read this

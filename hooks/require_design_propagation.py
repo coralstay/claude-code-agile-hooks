@@ -8,6 +8,11 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 최상위 design/ 를 바꾸고 컴포넌트 design/ 에 전파하지 않은 채 카드를 Done 으로 옮기는 일이 있었다(TASK-63, decision-15, RAIL-024).
+# [동작] 입력: PreToolUse(Bash) -s Done → 처리: 최상위 design/00-문서-정보.md 의 장 대응표를 매번 읽어 바뀐 장의 컴포넌트를 찾고, 전파 커밋이나
+#   Propagation-None 트레일러가 있는지 확인 → 출력: 통과 또는 차단(exit 2) + 빠진 컴포넌트
+# [확인] hooks/test_require_design_propagation.py 50개, 커버리지 100%.
+# [한계] 장 대응표 형식이 바뀌면 판정이 틀린다(하드코딩하지 않는 대신 표 형식에 기댄다). 전파 내용이 맞는지는 보지 않는다.
 """PreToolUse (matcher: Bash, no `if` filter)
 TASK-63 (decision-15, RAIL-024): a change to the top-level design/ must be
 propagated to the affected component design/ before the top-level task

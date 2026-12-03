@@ -7,6 +7,13 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] recap_archive.py 훅의 규칙이 바뀌어도 기존 동작 · 경계 조건이 깨지지 않았는지 기계로 지키려고. 훅을 만든 이유는 hooks/recap_archive.py 의 [왜] 에
+#   있다.
+# [동작] 준비: 훅에 넣을 JSON 페이로드(필요하면 임시 git 저장소 · 임시 디렉터리) → 실행: 훅 main 을 직접 부르거나 subprocess 로 실행 → 단언: 종료 코드 ·
+#   stderr 사유 · 기록 파일
+# [확인] 이 파일 자체 — 테스트 37개. 2026-12-04 전체 스위트 통과(TASK-79 Notes).
+# [한계] Claude Code 가 실제로 보내는 페이로드 대신 테스트가 만든 JSON 을 넣는다 — 실제 이벤트 순서 · 필드 변화는 덮지 않는다(설치된 형태의 실행은
+#   test_hook_runtime_contract.py 가 일부 본다).
 import io
 import json
 import os

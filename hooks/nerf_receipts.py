@@ -9,6 +9,12 @@
 # created_date: '2026-11-06'
 # updated_date: '2026-11-06'
 # ---
+# [왜] 모델이 바뀐 뒤 실패율 · 수정 반복 · 토큰이 실제로 달라졌는지 감으로만 말할 수 있었다. karanb192/claude-code-hooks 의 nerf-receipts(MIT)를 옮겨
+#   왔다.
+# [동작] 입력: PostToolUse · PostToolUseFailure · Stop → 처리: 트랜스크립트의 assistant 메시지에서 model · usage(입력 · 출력 · 캐시 토큰)를
+#   읽어 이벤트마다 기록 → 출력: 모델 버전별 JSONL 기록, 바뀌면 표시
+# [확인] hooks/test_nerf_receipts.py 15개, 커버리지 100%.
+# [한계] 트랜스크립트 형식(message.usage.iterations)에 기댄다 — Claude Code 가 형식을 바꾸면 값이 빈다. 기록만 하고 막지 않는다.
 """PostToolUse + PostToolUseFailure + Stop
 Personal flight recorder: records failure rate, edit churn, and tokens/task
 by model version, flagging real shifts when the model changes. Ported from
