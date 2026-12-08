@@ -1,15 +1,15 @@
 # ---
 # title: test_workflow_guide_owner
-# description: 워크플로 안내문과 README에 저장소별 담당 규칙(workspace owner로 확인, claude 담당이 아니면 편집 · 커밋하지 않음)이 담당 표 복사 없이 있는지 검증하는 테스트
+# description: 워크플로 안내문과 README에 저장소별 주 담당 및 격리 수정 규칙(Weak Code Ownership)이 담당 표 복사 없이 있는지 검증하는 테스트
 # authors: [coralstay]
 # license: AGPL-3.0-only
 # status: draft
 # task: TASK-78
 # created_date: '2026-11-26'
-# updated_date: '2026-11-26'
+# updated_date: '2026-12-08'
 # ---
-# [왜] 저장소를 에이전트별로 나눈 뒤(decision-25) Claude 가 남의 담당 저장소를 실수로 고칠 수 있었다(TASK-78).
-# [동작] 준비: 안내문 · README 텍스트 → 실행: 문구 · 줄 수 검사 → 단언: workspace owner 명령 · 읽기만 규칙이 있고 담당 표를 옮겨 적지 않았다
+# [왜] 저장소별 주 담당과 타 담당 저장소 격리 수정 규칙(decision-25 Weak Code Ownership)을 안내문과 README 에서 일관되게 유지해야 한다(TASK-78).
+# [동작] 준비: 안내문 · README 텍스트 → 실행: 문구 · 줄 수 검사 → 단언: workspace owner 명령 · 격리 수정 허용 규칙이 있고 담당 표를 옮겨 적지 않았다
 # [확인] 이 파일 자체 — 테스트 4개. 2026-12-04 전체 스위트 통과(TASK-79 Notes).
 # [한계] 안내만 검사한다 — 남의 담당 저장소 편집을 훅으로 막지는 않는다.
 # TASK-78: 워크플로 안내문에 저장소별 담당 규칙 한 줄 — Claude 담당이 아닌 저장소는 편집하지 않는다
@@ -30,10 +30,11 @@ MAX_GUIDE_LINES = 30
 OWNER_COMMAND = "`dev-toolchain workspace owner <경로>`"
 # Stems shared by the guide (한다) and README (합니다).
 OWNER_RULE_PHRASES = (
-    "저장소마다 담당 에이전트",
+    "저장소마다 주 담당 에이전트",
+    "Weak Code Ownership",
     "`claude`",
-    "편집 · 커밋하지 않",
-    "읽기 · 보고만",
+    "`git worktree`",
+    "수정 · 커밋할 수 있",
     "`unknown`",
 )
 # Repositories owned by someone other than this Claude session - if any of
