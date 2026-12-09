@@ -4,11 +4,13 @@ title: '처음 쓰는 사용자 A: README 설치 절 바로잡기(경로 · 전�
 status: To Do
 assignee: []
 created_date: '2026-12-09T04:46:00Z'
-updated_date: '2026-12-09T04:50:00Z'
+updated_date: '2026-12-09T04:57:00Z'
 labels:
   - onboarding
   - install
 dependencies: []
+documentation:
+  - /Users/flynn_macpro/.claude/plans/happy-honking-bird.md
 ---
 
 ## Description
