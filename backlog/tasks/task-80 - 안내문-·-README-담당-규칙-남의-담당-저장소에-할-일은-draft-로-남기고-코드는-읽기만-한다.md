@@ -4,11 +4,15 @@ title: '안내문 · README 담당 규칙: 남의 담당 저장소에 할 일은
 status: To Do
 assignee: []
 created_date: '2026-12-08T09:51:00Z'
-updated_date: '2026-12-09T00:04:00Z'
+updated_date: '2026-12-09T00:16:00Z'
 labels:
   - workflow
   - agents
 dependencies: []
+documentation:
+  - >-
+    /Users/flynn_macpro/githubs/dev-tools/dev-toolchain/backlog/decisions/decision-25
+    - 저장소를-에이전트별로-나눠-갖는다-담당은-workspace-repos.tsv-담당-열이-SSOT.md
 ---
 
 ## Description
