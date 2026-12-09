@@ -4,7 +4,7 @@ title: '안내문 · README 담당 규칙: 남의 담당 저장소에 할 일은
 status: In Progress
 assignee: []
 created_date: '2026-12-08T09:51:00Z'
-updated_date: '2026-12-09T00:22:00Z'
+updated_date: '2026-12-09T00:28:00Z'
 labels:
   - workflow
   - agents
@@ -66,3 +66,10 @@ TASK-78 과 같은 방식으로 문구만 바꾸고 테스트를 먼저 새 문�
 2. workflow_guide.md · README 수정 → 테스트 통과 → 커밋.
 3. coverage · lint → 유저 설치 · 새 세션 확인 → Done → PR.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+검증 2026-12-09(구현 전 커밋 기준 작업 트리): coverageCommand(카드 기록 확인 테스트 1개 제외) → 3311 passed, TOTAL 7434 stmts · 3516 branches 100%. source-header lint --strict(hooks/test_workflow_guide_owner.py · hooks/workflow_guide.md) exit 0. 안내문 21줄(상한 30).
+테스트 먼저: test_workflow_guide_owner.py 를 새 문구로 바꿔 4 failed 확인 → 안내문 · README 수정 뒤 카드 기록 확인 1개만 남음(이 기록으로 통과).
+<!-- SECTION:NOTES:END -->
