@@ -4,7 +4,7 @@ title: '안내문 · README 담당 규칙: 남의 담당 저장소에 할 일은
 status: In Progress
 assignee: []
 created_date: '2026-12-08T09:51:00Z'
-updated_date: '2026-12-09T00:28:00Z'
+updated_date: '2026-12-09T00:33:00Z'
 labels:
   - workflow
   - agents
@@ -37,13 +37,13 @@ documentation:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 hooks/workflow_guide.md 담당 줄이 새 규칙이다: 담당 확인(dev-toolchain workspace owner <경로>) → claude 가 아니면 그 저장소에 draft 만 만들고 코드는 읽기만, unknown 이면 유저에게 묻기. 담당 표를 옮겨 적지 않고 30줄 상한을 지킨다(B1 · B2)
-- [ ] #2 README 에 같은 규칙이 있어 안내문-README 대조 테스트가 통과하고, hooks/test_workflow_guide_owner.py 가 새 문구(draft 만 · 읽기만)를 검사한다
+- [x] #1 hooks/workflow_guide.md 담당 줄이 새 규칙이다: 담당 확인(dev-toolchain workspace owner <경로>) → claude 가 아니면 그 저장소에 draft 만 만들고 코드는 읽기만, unknown 이면 유저에게 묻기. 담당 표를 옮겨 적지 않고 30줄 상한을 지킨다(B1 · B2)
+- [x] #2 README 에 같은 규칙이 있어 안내문-README 대조 테스트가 통과하고, hooks/test_workflow_guide_owner.py 가 새 문구(draft 만 · 읽기만)를 검사한다
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 coverageCommand 100% · source-header lint --strict 출력을 Notes 에 첨부
+- [x] #1 coverageCommand 100% · source-header lint --strict 출력을 Notes 에 첨부
 - [ ] #2 [수동 검증] 설치 후 새 세션 안내문에서 새 줄을 받는지 유저가 확인
 <!-- DOD:END -->
 
