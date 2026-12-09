@@ -4,7 +4,7 @@ title: '안내문 · README 담당 규칙: 남의 담당 저장소에 할 일은
 status: Draft
 assignee: []
 created_date: '2026-12-08T09:51:00Z'
-updated_date: '2026-12-09T00:03:00Z'
+updated_date: '2026-12-09T00:04:00Z'
 labels:
   - workflow
   - agents
@@ -25,6 +25,10 @@ dependencies: []
 
 ## 하지 않는 것
 훅으로 강제(안내만), 다른 저장소
+
+## 비즈니스 규칙
+- B1 (AC #1) 안내문은 담당 표를 복사하지 않고 명령만 가리킨다
+- B2 (AC #1) 안내문은 30줄 상한을 지킨다
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -57,8 +61,4 @@ TASK-78 과 같은 방식으로 문구만 바꾸고 테스트를 먼저 새 문�
 1. test_workflow_guide_owner.py 를 새 문구로(실패 확인).
 2. workflow_guide.md · README 수정 → 테스트 통과 → 커밋.
 3. coverage · lint → 유저 설치 · 새 세션 확인 → Done → PR.
-
-## 비즈니스 규칙
-- B1 (AC #1) 안내문은 담당 표를 복사하지 않고 명령만 가리킨다
-- B2 (AC #1) 안내문은 30줄 상한을 지킨다
 <!-- SECTION:PLAN:END -->
