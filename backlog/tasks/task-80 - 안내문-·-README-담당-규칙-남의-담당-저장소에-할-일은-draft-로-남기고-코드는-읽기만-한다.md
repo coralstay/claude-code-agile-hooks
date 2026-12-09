@@ -1,10 +1,10 @@
 ---
 id: TASK-80
 title: '안내문 · README 담당 규칙: 남의 담당 저장소에 할 일은 draft 로 남기고 코드는 읽기만 한다'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-08T09:51:00Z'
-updated_date: '2026-12-09T00:16:00Z'
+updated_date: '2026-12-09T00:22:00Z'
 labels:
   - workflow
   - agents
