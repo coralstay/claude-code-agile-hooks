@@ -4,6 +4,7 @@ title: '처음 쓰는 사용자 A: README 설치 절 바로잡기(경로 · 전�
 status: Draft
 assignee: []
 created_date: '2026-12-09T04:46:00Z'
+updated_date: '2026-12-09T04:50:00Z'
 labels:
   - onboarding
   - install
@@ -32,3 +33,38 @@ dependencies: []
 ## 하지 않는 것
 설치 프로필(카드 B), 서명 설정 도우미(카드 C), 튜토리얼(카드 D)
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 README '설치 방법' 절이 클론한 위치 기준으로 설치하는 명령, 전제 조건 표(python3 ≥ 3.9 · git · backlog CLI · uv/uvx), 설치 뒤 doctor 로 확인하는 법을 담는다. 옛 경로(cd ~/githubs/claude-code-agile-hooks)는 없다
+- [ ] #2 scripts/doctor.py 가 도구(python3 버전 · git · backlog · uv) · 설치(설치본 파일이 저장소와 같은지, workflow_guide.md, settings.json 에 settings.hooks.json 항목이 모두 등록 · 등록 경로 존재) · 서명(gpg.format=ssh · user.signingkey · gpg.ssh.allowedSignersFile · human-signers 지문 형식) · cwd 가 backlog 프로젝트면 .claude-code-agile-hooks.json 형식을 점검해 항목마다 OK · WARN · FAIL 과 고치는 명령을 보인다(B1 · B2 · B3)
+- [ ] #3 install.sh --doctor 가 doctor.py 를 실행하고 그 종료 코드로 끝난다. --help 에 --doctor 가 있다
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 coverageCommand 100% · source-header lint --strict 출력을 Notes 에 첨부
+- [ ] #2 [수동 검증] 이 머신에서 install.sh --doctor 를 돌린 출력을 Notes 에 첨부(유저가 실행해 확인)
+<!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+### Subjective
+유저(2026-12-09): 4번 처음 쓰는 사용자 준비, 대상은 다른 개발자와 새 머신의 나. 계획 승인(happy-honking-bird.md 카드 A).
+
+### Objective
+- README 168행 설치 절: 경로 틀림, 전제 조건 흩어짐
+- install.sh: bash, python3 없으면 멈춤, backlog 없으면 경고, hooks/*.py · workflow_guide.md · work_order.py 복사 → merge_settings.py 로 병합 → human-signers 안내
+- scripts/merge_settings.py: 항목 식별 (event, matcher, command)
+- 테스트: hooks/ · scripts/ 의 test_*.py, coverageCommand 100%(fail_under=100, branch)
+
+### Assessment
+doctor 는 읽기 전용 py 로 만들고 순수 함수(check_*)가 결과 목록을 돌려주게 해 가짜 HOME · PATH 로 테스트한다. 고치는 명령은 출력만 한다. install.sh 는 --doctor 를 받으면 바로 py 로 넘긴다.
+
+### Plan
+1. AC #1: README 경로 · 전제 조건 테스트 먼저 → README 수정.
+2. AC #2: doctor 테스트(도구 있음/없음, 설치본 같음/다름/없음, 등록 빠짐 · 경로 없음, 서명 설정 있음/없음/지문 형식 틀림, 프로젝트 설정) → doctor.py.
+3. AC #3: install.sh --doctor · --help 테스트 → install.sh.
+4. coverage · lint → 유저가 실제 머신에서 --doctor → Done → PR.
+<!-- SECTION:PLAN:END -->
