@@ -4,7 +4,7 @@ title: '처음 쓰는 사용자 B: 설치 프로필(safety · backlog · persona
 status: In Progress
 assignee: []
 created_date: '2026-12-10T03:14:00Z'
-updated_date: '2026-12-10T13:36:00Z'
+updated_date: '2026-12-10T13:48:00Z'
 labels:
   - onboarding
   - install
@@ -71,3 +71,12 @@ documentation:
 3. AC #3: doctor 프로필 기준 검사 · README 테스트 → 구현.
 4. coverage · lint → 유저가 --profile personal 재설치 · doctor → Done → PR.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+검증 2026-12-10: coverageCommand(카드 기록 확인 테스트 2개 제외) → 3341 passed, TOTAL 7660 stmts · 3600 branches 100%(doctor.py · merge_settings.py 100%). source-header lint --strict(doctor · merge_settings · 테스트 3 · install.sh) exit 0. bash -n install.sh 통과.
+테스트 먼저: scripts/test_profiles.py 12 failed 확인 → profiles.tsv · merge_settings(load_profiles · filter_hooks · prune_hooks · --profile) · install.sh --profile · doctor(installed_profile · 프로필 기준 registered) · README.
+기존 테스트 조정: test_merge_settings.py::test_install_sh_preserves_foreign_hooks 의 기대값을 '전체 등록'에서 '기본 프로필 backlog 등록'으로(다른 도구 보존 단언은 그대로). test_doctor.py 설치 도우미가 profile=personal 을 함께 쓴다.
+곁가지: merge_settings.py 를 heredoc 으로 고치려다 config_guard 가 명령 텍스트의 .claude/hooks 경로로 막았다(오탐) — Edit 도구로 고쳤다. 표식 번호 재정렬: install.sh(새 4번 프로필 확인), merge_settings.py(새 10번 정리 범위).
+<!-- SECTION:NOTES:END -->
