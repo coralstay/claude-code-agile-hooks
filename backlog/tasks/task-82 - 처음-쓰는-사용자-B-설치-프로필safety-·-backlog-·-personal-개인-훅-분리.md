@@ -4,11 +4,13 @@ title: '처음 쓰는 사용자 B: 설치 프로필(safety · backlog · persona
 status: To Do
 assignee: []
 created_date: '2026-12-10T03:14:00Z'
-updated_date: '2026-12-10T03:16:00Z'
+updated_date: '2026-12-10T07:15:00Z'
 labels:
   - onboarding
   - install
 dependencies: []
+documentation:
+  - /Users/flynn_macpro/.claude/plans/happy-honking-bird.md
 ---
 
 ## Description
