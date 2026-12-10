@@ -1,0 +1,44 @@
+# 설치 프로필 표(TASK-82): 훅 모듈 이름<TAB>프로필. 프로필은 누적이다 — safety < backlog < personal.
+# install.sh --profile <이름>(기본 backlog)이 이 표로 settings.hooks.json 의 등록 항목을 거른다.
+# safety: 어느 프로젝트에서나 켜 둘 범용 안전 훅
+# backlog: Backlog.md 카드 워크플로를 강제하는 훅(+ 세션 시작 안내문)
+# personal: 관측 · 기록 · 편의 훅과 이 저장소 · coralstay 전용 훅
+block_dangerous_commands	safety
+case_insensitive_guard	safety
+protect_secrets	safety
+protect_tests	safety
+config_guard	safety
+config_watch	safety
+pre_git_safety_check	safety
+instructions_audit	safety
+reserved_tag_guard	safety
+pre_compact_backup	safety
+session_start	backlog
+require_active_task	backlog
+require_draft_first	backlog
+require_implementation_plan	backlog
+require_stage_committed	backlog
+require_work_order	backlog
+require_test_first	backlog
+require_test_layout	backlog
+require_coverage_on_done	backlog
+pre_commit_check	backlog
+pre_push_check	backlog
+pre_push_coverage_check	backlog
+backlog_commit_scope	backlog
+block_stop_if_dirty	backlog
+context_flags	backlog
+standup_autopilot	personal
+bounty_board	personal
+nerf_receipts	personal
+context_hogs	personal
+dead_rules_audit	personal
+dead_end_registry	personal
+recap_archive	personal
+session_logger	personal
+pipeline_trace	personal
+pr_provenance_stamp	personal
+auto_stage	personal
+permission_auto_allow	personal
+dedup_drift_guard	personal
+require_design_propagation	personal

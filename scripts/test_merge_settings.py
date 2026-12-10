@@ -5,7 +5,7 @@
 # license: AGPL-3.0-only
 # status: draft
 # created_date: '2026-11-06'
-# updated_date: '2026-11-21'
+# updated_date: '2026-12-10'
 # ---
 # [왜] jq 병합이 다른 도구의 훅을 지운 일을 되풀이하지 않으려고.
 # [동작] 준비: 기존 사용자 설정과 settings.hooks.json 조합 → 실행: merge_settings 를 함수 · CLI 로 → 단언: 없는 훅만 더하고 다른 키 · 다른 도구 훅은
@@ -378,7 +378,10 @@ def test_install_sh_preserves_foreign_hooks(tmp_path):
     with open(REPO_HOOKS_JSON) as f:
         repo = json.load(f)["hooks"]
     merged = json.loads(settings.read_text())
-    assert merged == ms.merge_hooks(foreign_settings(), repo)[0]
+    # TASK-82: install.sh registers the default profile (backlog), not every hook
+    table = ms.load_profiles(os.path.join(os.path.dirname(REPO_HOOKS_JSON), "profiles.tsv"))
+    backlog = ms.filter_hooks(repo, table, ms.DEFAULT_PROFILE)
+    assert merged == ms.prune_hooks(ms.merge_hooks(foreign_settings(), backlog)[0], backlog)[0]
     assert commands(merged["hooks"]["PreToolUse"], "WebFetch") == [WEBFETCH_GUARD]
     assert ITERM in commands(merged["hooks"]["Stop"])
     assert merged["model"] == "opus"

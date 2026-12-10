@@ -6,7 +6,7 @@
 # license: AGPL-3.0-only
 # status: draft
 # created_date: '2026-11-06'
-# updated_date: '2026-11-21'
+# updated_date: '2026-12-10'
 # ---
 # [왜] 훅 스크립트와 설정을 손으로 복사하면 설치본과 저장소가 자주 어긋났다(upkeep DRAFT-11). 다시 돌려도 안전한 설치 한 번으로 맞추려고 만들었다.
 # [동작] 입력: 없음(-h 는 사용법) → 처리: hooks/*.py · workflow_guide.md · work_order.py 를
@@ -24,7 +24,7 @@ set -euo pipefail  # ---- 1
 
 if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] || [ "${1:-}" = "help" ]; then
   cat <<'EOF'
-사용법 (Usage): agile-hooks-install [-h|--help] [--doctor]
+사용법 (Usage): agile-hooks-install [-h|--help] [--doctor] [--profile safety|backlog|personal]
 
 설치 동작:
   1. 훅 스크립트(hooks/*.py), 워크플로 안내문(hooks/workflow_guide.md), work_order.py를
@@ -35,6 +35,8 @@ if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] || [ "${1:-}" = "help" ]; then
 ~/.claude/CLAUDE.md는 건드리지 않음 (옛 안내문 마커 블록이 남아 있으면 지우라고 안내만 함)
 
 --doctor: 설치하지 않고 설치 상태만 점검한다(scripts/doctor.py, 읽기 전용, FAIL 이면 종료 코드 1)
+--profile: 등록할 훅 묶음(profiles.tsv, 누적). safety(범용 안전) < backlog(+카드 워크플로, 기본) < personal(+관측 · 기록 · 개인 훅)
+           다른 프로필로 다시 설치하면 이 저장소 훅 중 프로필 밖 등록은 빼고, 다른 도구의 훅은 그대로 둔다
 EOF
   exit 0
 fi
@@ -50,6 +52,14 @@ if [ "${1:-}" = "--doctor" ]; then
   command -v python3 >/dev/null 2>&1 || { echo "python3가 필요합니다"; exit 1; }
   exec python3 "$REPO_DIR/scripts/doctor.py"  # ---- 3
 fi
+PROFILE="backlog"
+if [ "${1:-}" = "--profile" ]; then
+  PROFILE="${2:-}"
+fi
+case "$PROFILE" in  # ---- 4
+  safety|backlog|personal) ;;
+  *) echo "알 수 없는 프로필: '${PROFILE}' (safety | backlog | personal)" >&2; exit 2 ;;
+esac
 TARGET_HOOKS_DIR="$HOME/.claude/hooks/claude-code-agile-hooks"
 SETTINGS_FILE="$HOME/.claude/settings.json"
 CLAUDE_MD="$HOME/.claude/CLAUDE.md"
@@ -67,13 +77,14 @@ cp "$REPO_DIR/scripts/work_order.py" "$TARGET_HOOKS_DIR/"
 cp "$REPO_DIR/hooks/workflow_guide.md" "$TARGET_HOOKS_DIR/"
 echo "    워크플로 안내문(workflow_guide.md)도 함께 설치함 — session_start 훅이 세션마다 보여 줌"
 
-echo "==> settings.json에 hooks 병합 (추가 전용 — 다른 도구의 훅은 보존)"
-python3 "$REPO_DIR/scripts/merge_settings.py" "$SETTINGS_FILE" "$REPO_DIR/settings.hooks.json"  # ---- 4
+echo "==> settings.json에 hooks 병합 — 프로필 ${PROFILE} (다른 도구의 훅은 보존)"
+python3 "$REPO_DIR/scripts/merge_settings.py" "$SETTINGS_FILE" "$REPO_DIR/settings.hooks.json" --profile "$PROFILE"  # ---- 5
+echo "$PROFILE" > "$TARGET_HOOKS_DIR/profile"
 
 # TASK-76: 안내문은 이제 session_start 훅이 낸다. ~/.claude/CLAUDE.md는 쓰지도 지우지도 않고,
 # 예전 설치가 붙인 마커 블록이 남아 있으면 안내만 한다(사용자 판단).
 MARKER="<!-- CLAUDE-CODE-AGILE-HOOKS:BEGIN -->"
-if [ -f "$CLAUDE_MD" ] && grep -q "$MARKER" "$CLAUDE_MD"; then  # ---- 5
+if [ -f "$CLAUDE_MD" ] && grep -q "$MARKER" "$CLAUDE_MD"; then  # ---- 6
   echo "==> 안내: $CLAUDE_MD 에 옛 워크플로 안내문 블록(CLAUDE-CODE-AGILE-HOOKS:BEGIN ~ END)이 남아 있습니다."
   echo "    안내문은 이제 session_start 훅이 세션마다 보여 주므로 이 블록은 직접 지워도 됩니다 (자동으로 고치지 않음)."
 fi
@@ -81,7 +92,7 @@ fi
 # TASK-54: claude-rails에서 claude-code-agile-hooks로 이름이 바뀌었다. 옛 설치 흔적은 안내만 하고
 # 절대 직접 고치거나 지우지 않는다(사용자 판단).
 LEGACY_MARKER="<!-- CLAUDE-RAILS:BEGIN -->"
-if [ -f "$CLAUDE_MD" ] && grep -q "$LEGACY_MARKER" "$CLAUDE_MD"; then  # ---- 6
+if [ -f "$CLAUDE_MD" ] && grep -q "$LEGACY_MARKER" "$CLAUDE_MD"; then  # ---- 7
   echo "==> 안내: $CLAUDE_MD 에 옛 claude-rails 마커 블록(CLAUDE-RAILS:BEGIN ~ END)이 남아 있습니다."
   echo "    안내문은 이제 session_start 훅이 보여 주므로 옛 블록을 직접 지워 주세요 (자동으로 고치지 않음)."
 fi
@@ -94,7 +105,7 @@ fi
 # TASK-72: 사람 서명 판정은 훅 디렉터리의 사람 키 지문 목록으로 한다. 사람만 만들어야 하므로
 # 설치 스크립트는 이 파일을 만들지 않고 안내만 한다.
 HUMAN_SIGNERS_FILE="$TARGET_HOOKS_DIR/human-signers"
-if [ ! -s "$HUMAN_SIGNERS_FILE" ]; then  # ---- 7
+if [ ! -s "$HUMAN_SIGNERS_FILE" ]; then  # ---- 8
   echo "==> 사람 키 지문 목록 필요: $HUMAN_SIGNERS_FILE 이 없거나 비어 있습니다."
   echo "    이 파일을 만들기 전까지는 모든 프로젝트에서 backlog task edit <ID> -s \"In Progress\"가 막힙니다."
   echo "    사람이 직접 만드세요 (자동으로 만들지 않음, Claude는 이 디렉터리에 쓸 수 없음):"
@@ -113,14 +124,17 @@ echo "==> 설치 완료."
 # 3 --doctor 는 설치 전에 넘김
 #   설명: 설치 단계(복사 · 병합)를 하나도 하지 않고 scripts/doctor.py 로 넘겨 그 종료 코드로 끝낸다. 점검은 py(decision-26), 이 진입점은 sh 로 남는다.
 #   관련: scripts/doctor.py, TASK-81
-# 4 설정 병합 호출
+# 4 프로필은 설치 전에 확인
+#   설명: safety · backlog · personal 밖이면 아무것도 복사 · 병합하지 않고 사용법 오류(2)로 끝낸다. 기본은 backlog(카드 워크플로까지) — 처음 쓰는 사람에게 관측 · 개인 훅을 걸지 않는다.
+#   관련: profiles.tsv, scripts/merge_settings.py, TASK-82
+# 5 설정 병합 호출
 #   설명: settings.hooks.json을 settings.json에 추가 전용으로 병합한다. 다른 도구의 훅은 보존하고 중복은 만들지 않아 재실행해도 안전하다.
 #   관련: scripts/merge_settings.py
-# 5 옛 안내문 블록 검사
+# 6 옛 안내문 블록 검사
 #   설명: 예전 설치가 ~/.claude/CLAUDE.md에 붙인 CLAUDE-CODE-AGILE-HOOKS 마커 블록이 남아 있으면 지워도 된다고 안내만 한다. 안내문은 이제 훅과 함께 설치되는 workflow_guide.md를 session_start 훅이 세션마다 내므로 블록은 낡은 사본일 뿐이다. 사용자의 CLAUDE.md는 쓰지도 지우지도 않는다.
 #   관련: hooks/session_start.py, hooks/workflow_guide.md, TASK-76
-# 6 옛 claude-rails 흔적 검사
+# 7 옛 claude-rails 흔적 검사
 #   설명: 이름 변경(TASK-54) 전 설치가 남긴 마커 블록이 있으면 안내만 출력한다. 사용자의 CLAUDE.md를 자동으로 고치거나 지우지 않는다.
-# 7 사람 키 지문 목록 확인
+# 8 사람 키 지문 목록 확인
 #   설명: 사람 서명 판정에 쓰는 human-signers 파일이 없거나 비어 있으면 만드는 방법만 안내한다. 사람만 만들어야 하는 파일이라 설치 스크립트가 직접 만들지 않는다. 없으면 모든 프로젝트에서 In Progress 전환이 막힌다.
 #   관련: TASK-72
