@@ -4,6 +4,7 @@ title: '처음 쓰는 사용자 B: 설치 프로필(safety · backlog · persona
 status: Draft
 assignee: []
 created_date: '2026-12-10T03:14:00Z'
+updated_date: '2026-12-10T03:16:00Z'
 labels:
   - onboarding
   - install
@@ -32,3 +33,39 @@ dependencies: []
 ## 하지 않는 것
 훅 동작 변경, 훅 파일 이동(DRAFT-4), 서명 설정 도우미(카드 C), 튜토리얼(카드 D)
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 profiles.tsv 가 훅 39개를 safety · backlog · personal 중 정확히 하나에 매기고(B1), settings.hooks.json 의 모든 등록 명령이 표에 있는 훅을 가리킨다
+- [ ] #2 ./install.sh --profile safety|backlog|personal(기본 backlog) 이 그 프로필(누적) 훅만 settings.json 에 등록한다. 다른 프로필로 다시 설치하면 이 저장소 설치 디렉터리를 가리키는 항목 중 프로필 밖 것을 빼고, 다른 도구 항목은 그대로 둔다. 설치한 프로필을 설치 디렉터리의 profile 파일에 남긴다(B2 · B3)
+- [ ] #3 doctor 의 registered 검사가 설치된 profile 기준으로 '빠진 훅'과 '프로필 밖인데 등록된 훅'을 본다. README 설치 절에 프로필 표와 --profile 사용법이 있다
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 coverageCommand 100% · source-header lint --strict 출력을 Notes 에 첨부
+- [ ] #2 [수동 검증] 이 머신에 --profile personal 로 다시 설치하고 doctor 가 모두 OK 인 출력을 Notes 에 첨부(유저가 실행)
+<!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+### Subjective
+유저(2026-12-09): 프로필 safety · backlog · personal 3단, 기본 backlog. 대상은 다른 개발자(기본)와 새 머신의 나(personal). 계획 카드 B.
+
+### Objective
+- install.sh: hooks/*.py 전부 복사 → scripts/merge_settings.py 로 settings.hooks.json 전체를 추가 전용 병합
+- merge_settings.merge_hooks: (event, matcher, command) 식별, 옛 claude-rails 경로 이전, 다른 도구 항목 보존
+- settings.hooks.json: 58건 등록(훅 39개, 한 훅이 여러 이벤트)
+- doctor(TASK-81): registered 검사가 settings.hooks.json 전체를 기준으로 본다
+- SessionStart 출력: session_start 약 3.5KB, 개인 훅(standup · bounty board)은 상황에 따라 더 붙는다
+
+### Assessment
+파일은 지금처럼 전부 복사하고(설치본 비교 · 테스트가 단순), 등록만 프로필로 거른다. 정리(빼기)는 명령 경로가 설치 디렉터리를 가리키는 항목에만 적용해 다른 도구를 건드리지 않는다. 프로필 표는 tsv 한 파일이 SSOT 다.
+
+### Plan
+1. AC #1: profiles.tsv 와 '모든 훅이 정확히 한 프로필 · 등록 명령이 표에 있음' 테스트 먼저.
+2. AC #2: merge_settings 에 프로필 거르기 · 프로필 밖 항목 빼기(이 저장소 항목만) 테스트 → 구현, install.sh --profile 과 profile 파일.
+3. AC #3: doctor 프로필 기준 검사 · README 테스트 → 구현.
+4. coverage · lint → 유저가 --profile personal 재설치 · doctor → Done → PR.
+<!-- SECTION:PLAN:END -->
