@@ -3,10 +3,10 @@ id: TASK-83
 title: >-
   처음 쓰는 사용자 C: 서명 설정 도우미(setup_signing.py) — 사람 키 · AI 키 지문 · allowed_signers ·
   git 서명 설정
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-10T14:05:00Z'
-updated_date: '2026-12-10T14:16:00Z'
+updated_date: '2026-12-10T14:20:00Z'
 labels:
   - onboarding
   - signing
