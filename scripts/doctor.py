@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+# ---
+# title: doctor
+# description: claude-code-agile-hooks 설치 상태(도구 · 설치본 · settings.json 등록 · 사람 서명 설정 · 프로젝트 설정)를 읽기만 하며 점검해 OK · WARN · FAIL 과 고치는 명령을 보이는 스크립트
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# task: TASK-81
+# created_date: '2026-12-10'
+# updated_date: '2026-12-10'
+# ---
+# [왜] 처음 받은 사람이 설치가 됐는지 · 무엇이 빠졌는지(설치본이 저장소와 같은지, settings.json 등록, 사람 서명 설정)
+#   알 방법이 없었다. README 설치 경로도 틀렸었다(TASK-81). 나 자신도 설치본과 저장소가 어긋난 적이 있다(upkeep DRAFT-11).
+# [동작] 입력: 저장소(이 파일 위치) · HOME · cwd · PATH · git 설정 → 처리: 도구 · 설치 · 서명 · (backlog 프로젝트면) 프로젝트 설정
+#   항목을 읽어 판정 → 출력: 항목마다 `[OK|WARN|FAIL] 이름 — 설명` 과 고치는 명령(`→`), FAIL 이 있으면 exit 1
+# [확인] scripts/test_doctor.py(가짜 HOME · 가짜 which/git 설정), install.sh --doctor 테스트. 실제 머신 출력은 TASK-81 Notes.
+# [한계] 읽기만 한다 — 아무것도 고치지 않는다. 훅이 실제 Claude Code 세션에서 도는지는 보지 않는다(등록 · 파일만 본다).
+#   서명 판정은 설정이 있는지 · 형식만 보고, 키가 실제로 서명할 수 있는지는 시험하지 않는다.
+"""Read-only health check for a claude-code-agile-hooks install.
+
+Usage: scripts/doctor.py            (or ./install.sh --doctor)
+"""
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from dataclasses import dataclass
+
+import merge_settings
+
+INSTALL_SUBDIR = os.path.join(".claude", "hooks", "claude-code-agile-hooks")
+FINGERPRINT_RE = re.compile(r"^SHA256:[A-Za-z0-9+/]{43}$")
+CONFIG_NAMES = (".claude-code-agile-hooks.json", ".claude-rails.json")
+INSTALL_FIX = "cd <클론한 claude-code-agile-hooks> && ./install.sh"
+
+
+@dataclass
+class Check:
+    name: str
+    level: str  # "OK" | "WARN" | "FAIL"
+    message: str
+    fix: str = ""
+
+
+def default_python_version():
+    """(major, minor) of the python3 on PATH, or None."""
+    exe = shutil.which("python3")
+    if not exe:
+        return None
+    out = subprocess.run([exe, "-c", "import sys; print(sys.version_info[0], sys.version_info[1])"],
+                         capture_output=True, text=True, check=False)
+    parts = out.stdout.split()
+    if out.returncode != 0 or len(parts) != 2:
+        return None
+    return int(parts[0]), int(parts[1])
+
+
+def default_git_config(key):
+    out = subprocess.run(["git", "config", "--global", "--get", key], capture_output=True, text=True, check=False)
+    return out.stdout.strip() or None
+
+
+def check_tools(which=shutil.which, python_version=default_python_version):
+    checks = []
+    ver = python_version()
+    if ver is None or ver < (3, 9):
+        found = "없음" if ver is None else f"{ver[0]}.{ver[1]}"
+        checks.append(Check("python3", "FAIL", f"python3 3.9 이상이 필요합니다(지금: {found})",
+                            "xcode-select --install  # 또는 python.org 설치본"))
+    else:
+        checks.append(Check("python3", "OK", f"{ver[0]}.{ver[1]}"))
+    rules = (("git", "FAIL", "xcode-select --install"),
+             ("backlog", "WARN", "npm i -g backlog.md  # backlog 프로필 훅에 필요"),
+             ("uv", "WARN", "curl -LsSf https://astral.sh/uv/install.sh | sh  # testCommand 의 uvx 에 필요"))
+    for name, level, fix in rules:  # ---- 1
+        path = which(name)
+        checks.append(Check(name, "OK", path) if path else Check(name, level, f"{name} 가 PATH 에 없습니다", fix))
+    return checks
+
+
+def installed_sources(repo):
+    """Paths (relative to repo) that install.sh copies into the install dir."""
+    hooks = sorted(f"hooks/{n}" for n in os.listdir(os.path.join(repo, "hooks")) if n.endswith(".py"))
+    return [*hooks, "hooks/workflow_guide.md", "scripts/work_order.py"]
+
+
+def _sha(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def hook_path(command, home):
+    """The script path a registered `python3 <path>` command runs, or None."""
+    m = re.match(r"^python3\s+(\S+\.py)$", command.strip())
+    return m.group(1).replace("$HOME", home) if m else None
+
+
+def check_install(repo, home):
+    target = os.path.join(home, INSTALL_SUBDIR)
+    settings_path = os.path.join(home, ".claude", "settings.json")
+    checks = []
+    if not os.path.isdir(target):
+        checks.append(Check("install dir", "FAIL", f"{target} 가 없습니다", INSTALL_FIX))
+    if not os.path.isfile(settings_path):
+        checks.append(Check("settings.json", "FAIL", f"{settings_path} 가 없습니다", INSTALL_FIX))
+    if checks:
+        return checks
+    missing, changed = [], []
+    for rel in installed_sources(repo):
+        dst = os.path.join(target, os.path.basename(rel))
+        if not os.path.isfile(dst):
+            missing.append(os.path.basename(rel))
+        elif _sha(dst) != _sha(os.path.join(repo, rel)):
+            changed.append(os.path.basename(rel))
+    if missing:
+        checks.append(Check("files", "FAIL", "설치본에 없음: " + ", ".join(missing)
+                            + ("; 저장소와 다름: " + ", ".join(changed) if changed else ""), INSTALL_FIX))
+    elif changed:
+        checks.append(Check("files", "WARN", "설치본이 저장소와 다름: " + ", ".join(changed), INSTALL_FIX))
+    else:
+        checks.append(Check("files", "OK", "설치본이 저장소와 같습니다"))
+    try:
+        with open(settings_path, encoding="utf-8") as f:
+            installed = json.load(f).get("hooks", {})
+    except (OSError, ValueError) as e:  # ---- 2
+        return checks + [Check("settings.json", "FAIL", f"읽을 수 없습니다: {e}", INSTALL_FIX)]
+    with open(os.path.join(repo, "settings.hooks.json"), encoding="utf-8") as f:
+        wanted = json.load(f)["hooks"]
+    have = {(event, g.get("matcher"), merge_settings._canonical(h.get("command"), home))
+            for event, groups in installed.items() for g in groups for h in g.get("hooks", [])}
+    absent = [f"{event}:{g.get('matcher') or '*'}:{os.path.basename(h['command'])}"
+              for event, groups in wanted.items() for g in groups for h in g["hooks"]
+              if (event, g.get("matcher"), merge_settings._canonical(h["command"], home)) not in have]  # ---- 3
+    checks.append(Check("registered", "FAIL", "settings.json 에 빠진 훅: " + ", ".join(absent), INSTALL_FIX)
+                  if absent else Check("registered", "OK", "settings.hooks.json 항목이 모두 등록돼 있습니다"))
+    ours = [hook_path(c, home) for _, _, c in have if c and INSTALL_SUBDIR.replace(os.sep, "/") in c]
+    gone = sorted(p for p in ours if p and not os.path.isfile(p))
+    checks.append(Check("registered paths", "FAIL", "등록됐지만 파일이 없음: " + ", ".join(gone),
+                        INSTALL_FIX + "  # 그래도 남으면 ~/.claude/settings.json 에서 그 항목을 지운다")
+                  if gone else Check("registered paths", "OK", "등록된 훅 파일이 모두 있습니다"))
+    return checks
+
+
+def check_signing(home, git_config=default_git_config):
+    checks = []
+    fmt = git_config("gpg.format")
+    checks.append(Check("gpg.format", "OK", "ssh") if fmt == "ssh" else
+                  Check("gpg.format", "WARN", f"ssh 서명이 아닙니다(지금: {fmt or '없음'})",
+                        "git config --global gpg.format ssh"))
+    key = git_config("user.signingkey")
+    checks.append(Check("user.signingkey", "OK", key) if key else
+                  Check("user.signingkey", "WARN", "서명 키가 없습니다",
+                        "git config --global user.signingkey <공개 키 파일>"))
+    allowed = git_config("gpg.ssh.allowedSignersFile")
+    path = os.path.expanduser(allowed.replace("~", home, 1)) if allowed else None
+    checks.append(Check("allowedSignersFile", "OK", allowed) if path and os.path.isfile(path) else
+                  Check("allowedSignersFile", "WARN", f"allowed_signers 파일이 없습니다(설정: {allowed or '없음'})",
+                        "git config --global gpg.ssh.allowedSignersFile ~/.ssh/allowed_signers  # README 계획 승인 절"))
+    signers = os.path.join(home, INSTALL_SUBDIR, "human-signers")
+    if not os.path.isfile(signers):
+        checks.append(Check("human-signers", "WARN", "사람 키 지문 목록이 없습니다 — Plan-Approved 게이트가 모두 막힙니다",
+                            f"echo 'SHA256:…' >> {signers}  # 사람 키 지문만, README 계획 승인 절"))
+        return checks
+    with open(signers, encoding="utf-8") as f:
+        lines = [l.strip() for l in f if l.strip() and not l.lstrip().startswith("#")]
+    bad = [l for l in lines if not FINGERPRINT_RE.match(l)]
+    if bad or not lines:
+        checks.append(Check("human-signers", "WARN", "지문 형식이 아니거나 비어 있습니다: " + (", ".join(bad) or "(빈 목록)"),
+                            "ssh-keygen -lf <사람 공개 키> 의 SHA256:… 만 한 줄씩 적는다"))
+    else:
+        checks.append(Check("human-signers", "OK", f"지문 {len(lines)}개"))
+    return checks
+
+
+def _project_root(cwd):
+    path = os.path.abspath(cwd)
+    while True:
+        if os.path.isdir(os.path.join(path, ".git")):
+            return path if os.path.isfile(os.path.join(path, "backlog", "config.yml")) else None
+        parent = os.path.dirname(path)
+        if parent == path:
+            return None
+        path = parent
+
+
+def check_project(cwd):
+    root = _project_root(cwd)
+    if root is None:
+        return []
+    path = next((os.path.join(root, n) for n in CONFIG_NAMES if os.path.isfile(os.path.join(root, n))), None)
+    if path is None:
+        return [Check("project config", "WARN", f"{root} 에 .claude-code-agile-hooks.json 이 없습니다 — 테스트 게이트가 꺼져 있습니다",
+                      "README '프로젝트 설정' 예시를 복사해 testCommand 를 적는다")]
+    try:
+        with open(path, encoding="utf-8") as f:
+            config = json.load(f)
+    except ValueError as e:
+        return [Check("project config", "FAIL", f"{path}: JSON 이 아닙니다({e})", "JSON 문법을 고친다")]
+    if not isinstance(config, dict):
+        return [Check("project config", "FAIL", f"{path}: 객체가 아닙니다", "{ … } 객체로 쓴다")]
+    problems = [k for k in ("testCommand", "coverageCommand") if k in config and not isinstance(config[k], str)]
+    if "humanSigners" in config and not isinstance(config["humanSigners"], list):
+        problems.append("humanSigners")
+    tf = config.get("testFirst")
+    if tf is not None and not (isinstance(tf, dict) and all(isinstance(tf.get(k, []), list)
+                                                            for k in ("sourceGlobs", "testGlobs"))):
+        problems.append("testFirst")
+    if problems:
+        return [Check("project config", "FAIL", f"{path}: 형식이 틀린 키: " + ", ".join(problems),
+                      "README '프로젝트 설정' 형식에 맞춘다")]
+    return [Check("project config", "OK", path)]
+
+
+def main(argv=None, *, repo=None, home=None, cwd=None, which=shutil.which,
+         python_version=default_python_version, git_config=default_git_config):
+    repo = repo or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    home = home or os.path.expanduser("~")
+    cwd = cwd or os.getcwd()
+    checks = [*check_tools(which, python_version), *check_install(repo, home),
+              *check_signing(home, git_config), *check_project(cwd)]
+    for c in checks:
+        print(f"[{c.level:4}] {c.name} — {c.message}")
+        if c.fix and c.level != "OK":
+            print(f"       → {c.fix}")
+    return 1 if any(c.level == "FAIL" for c in checks) else 0  # ---- 4
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
+
+# ======== 노트 ========
+# 1 도구별 수준
+#   설명: python3 · git 이 없으면 훅 자체가 돌지 않으므로 FAIL, backlog CLI 는 backlog 프로필 훅에만 필요하고 uv 는 testCommand 의 uvx 에만 필요해 WARN 이다.
+# 2 settings.json 을 못 읽으면 더 보지 않음
+#   설명: 사용자가 손으로 고치다 JSON 을 깨뜨렸을 수 있다. 고치지 않고 FAIL 과 재설치 명령만 보인다.
+# 3 등록 판정은 merge_settings 와 같은 식별
+#   설명: (이벤트, matcher, 명령)으로 본다. 명령은 merge_settings._canonical 로 $HOME 표기를 맞춰 install.sh 가 쓴 항목과 같은 기준으로 비교한다.
+#   관련: scripts/merge_settings.py, TASK-81 B3
+# 4 FAIL 만 실패
+#   설명: WARN(서명 미설정 · 파일이 저장소와 다름 등)은 쓸 수는 있는 상태라 exit 0 이다. 스크립트 · CI 가 종료 코드로 '설치가 깨졌는지'만 볼 수 있게 한다.
+#   관련: TASK-81 B2

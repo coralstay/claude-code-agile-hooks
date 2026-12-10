@@ -24,7 +24,7 @@ set -euo pipefail  # ---- 1
 
 if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] || [ "${1:-}" = "help" ]; then
   cat <<'EOF'
-사용법 (Usage): agile-hooks-install [-h|--help]
+사용법 (Usage): agile-hooks-install [-h|--help] [--doctor]
 
 설치 동작:
   1. 훅 스크립트(hooks/*.py), 워크플로 안내문(hooks/workflow_guide.md), work_order.py를
@@ -33,6 +33,8 @@ if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] || [ "${1:-}" = "help" ]; then
   2. settings.hooks.json을 ~/.claude/settings.json에 병합 (기존 다른 훅 보존)
 
 ~/.claude/CLAUDE.md는 건드리지 않음 (옛 안내문 마커 블록이 남아 있으면 지우라고 안내만 함)
+
+--doctor: 설치하지 않고 설치 상태만 점검한다(scripts/doctor.py, 읽기 전용, FAIL 이면 종료 코드 1)
 EOF
   exit 0
 fi
@@ -44,6 +46,10 @@ while [ -h "$_SRC" ]; do  # ---- 2
   [[ $_SRC != /* ]] && _SRC="$_DIR/$_SRC"
 done
 REPO_DIR="$(cd -P "$(dirname "$_SRC")" && pwd)"
+if [ "${1:-}" = "--doctor" ]; then
+  command -v python3 >/dev/null 2>&1 || { echo "python3가 필요합니다"; exit 1; }
+  exec python3 "$REPO_DIR/scripts/doctor.py"  # ---- 3
+fi
 TARGET_HOOKS_DIR="$HOME/.claude/hooks/claude-code-agile-hooks"
 SETTINGS_FILE="$HOME/.claude/settings.json"
 CLAUDE_MD="$HOME/.claude/CLAUDE.md"
@@ -62,12 +68,12 @@ cp "$REPO_DIR/hooks/workflow_guide.md" "$TARGET_HOOKS_DIR/"
 echo "    워크플로 안내문(workflow_guide.md)도 함께 설치함 — session_start 훅이 세션마다 보여 줌"
 
 echo "==> settings.json에 hooks 병합 (추가 전용 — 다른 도구의 훅은 보존)"
-python3 "$REPO_DIR/scripts/merge_settings.py" "$SETTINGS_FILE" "$REPO_DIR/settings.hooks.json"  # ---- 3
+python3 "$REPO_DIR/scripts/merge_settings.py" "$SETTINGS_FILE" "$REPO_DIR/settings.hooks.json"  # ---- 4
 
 # TASK-76: 안내문은 이제 session_start 훅이 낸다. ~/.claude/CLAUDE.md는 쓰지도 지우지도 않고,
 # 예전 설치가 붙인 마커 블록이 남아 있으면 안내만 한다(사용자 판단).
 MARKER="<!-- CLAUDE-CODE-AGILE-HOOKS:BEGIN -->"
-if [ -f "$CLAUDE_MD" ] && grep -q "$MARKER" "$CLAUDE_MD"; then  # ---- 4
+if [ -f "$CLAUDE_MD" ] && grep -q "$MARKER" "$CLAUDE_MD"; then  # ---- 5
   echo "==> 안내: $CLAUDE_MD 에 옛 워크플로 안내문 블록(CLAUDE-CODE-AGILE-HOOKS:BEGIN ~ END)이 남아 있습니다."
   echo "    안내문은 이제 session_start 훅이 세션마다 보여 주므로 이 블록은 직접 지워도 됩니다 (자동으로 고치지 않음)."
 fi
@@ -75,7 +81,7 @@ fi
 # TASK-54: claude-rails에서 claude-code-agile-hooks로 이름이 바뀌었다. 옛 설치 흔적은 안내만 하고
 # 절대 직접 고치거나 지우지 않는다(사용자 판단).
 LEGACY_MARKER="<!-- CLAUDE-RAILS:BEGIN -->"
-if [ -f "$CLAUDE_MD" ] && grep -q "$LEGACY_MARKER" "$CLAUDE_MD"; then  # ---- 5
+if [ -f "$CLAUDE_MD" ] && grep -q "$LEGACY_MARKER" "$CLAUDE_MD"; then  # ---- 6
   echo "==> 안내: $CLAUDE_MD 에 옛 claude-rails 마커 블록(CLAUDE-RAILS:BEGIN ~ END)이 남아 있습니다."
   echo "    안내문은 이제 session_start 훅이 보여 주므로 옛 블록을 직접 지워 주세요 (자동으로 고치지 않음)."
 fi
@@ -88,7 +94,7 @@ fi
 # TASK-72: 사람 서명 판정은 훅 디렉터리의 사람 키 지문 목록으로 한다. 사람만 만들어야 하므로
 # 설치 스크립트는 이 파일을 만들지 않고 안내만 한다.
 HUMAN_SIGNERS_FILE="$TARGET_HOOKS_DIR/human-signers"
-if [ ! -s "$HUMAN_SIGNERS_FILE" ]; then  # ---- 6
+if [ ! -s "$HUMAN_SIGNERS_FILE" ]; then  # ---- 7
   echo "==> 사람 키 지문 목록 필요: $HUMAN_SIGNERS_FILE 이 없거나 비어 있습니다."
   echo "    이 파일을 만들기 전까지는 모든 프로젝트에서 backlog task edit <ID> -s \"In Progress\"가 막힙니다."
   echo "    사람이 직접 만드세요 (자동으로 만들지 않음, Claude는 이 디렉터리에 쓸 수 없음):"
@@ -104,14 +110,17 @@ echo "==> 설치 완료."
 #   설명: -e로 실패 시 즉시 중단, -u로 미설정 변수 참조를 오류로, pipefail로 파이프 중간 실패를 잡는다. 설치가 반쯤 끝난 채 조용히 넘어가 ~/.claude를 어중간한 상태로 남기는 일을 막는다.
 # 2 심볼릭 링크 따라가기
 #   설명: ~/githubs/bin 같은 심볼릭 링크로 호출돼도 REPO_DIR이 실제 저장소 위치를 가리키게 링크를 끝까지 푼다. 상대 링크는 링크가 있던 디렉터리 기준으로 다시 절대화한다. 안 그러면 hooks/*.py와 scripts/를 못 찾는다.
-# 3 설정 병합 호출
+# 3 --doctor 는 설치 전에 넘김
+#   설명: 설치 단계(복사 · 병합)를 하나도 하지 않고 scripts/doctor.py 로 넘겨 그 종료 코드로 끝낸다. 점검은 py(decision-26), 이 진입점은 sh 로 남는다.
+#   관련: scripts/doctor.py, TASK-81
+# 4 설정 병합 호출
 #   설명: settings.hooks.json을 settings.json에 추가 전용으로 병합한다. 다른 도구의 훅은 보존하고 중복은 만들지 않아 재실행해도 안전하다.
 #   관련: scripts/merge_settings.py
-# 4 옛 안내문 블록 검사
+# 5 옛 안내문 블록 검사
 #   설명: 예전 설치가 ~/.claude/CLAUDE.md에 붙인 CLAUDE-CODE-AGILE-HOOKS 마커 블록이 남아 있으면 지워도 된다고 안내만 한다. 안내문은 이제 훅과 함께 설치되는 workflow_guide.md를 session_start 훅이 세션마다 내므로 블록은 낡은 사본일 뿐이다. 사용자의 CLAUDE.md는 쓰지도 지우지도 않는다.
 #   관련: hooks/session_start.py, hooks/workflow_guide.md, TASK-76
-# 5 옛 claude-rails 흔적 검사
+# 6 옛 claude-rails 흔적 검사
 #   설명: 이름 변경(TASK-54) 전 설치가 남긴 마커 블록이 있으면 안내만 출력한다. 사용자의 CLAUDE.md를 자동으로 고치거나 지우지 않는다.
-# 6 사람 키 지문 목록 확인
+# 7 사람 키 지문 목록 확인
 #   설명: 사람 서명 판정에 쓰는 human-signers 파일이 없거나 비어 있으면 만드는 방법만 안내한다. 사람만 만들어야 하는 파일이라 설치 스크립트가 직접 만들지 않는다. 없으면 모든 프로젝트에서 In Progress 전환이 막힌다.
 #   관련: TASK-72
