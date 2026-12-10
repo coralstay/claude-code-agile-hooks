@@ -1,7 +1,7 @@
 ---
-id: DRAFT-15
+id: TASK-82
 title: '처음 쓰는 사용자 B: 설치 프로필(safety · backlog · personal) + 개인 훅 분리'
-status: Draft
+status: To Do
 assignee: []
 created_date: '2026-12-10T03:14:00Z'
 updated_date: '2026-12-10T03:16:00Z'
