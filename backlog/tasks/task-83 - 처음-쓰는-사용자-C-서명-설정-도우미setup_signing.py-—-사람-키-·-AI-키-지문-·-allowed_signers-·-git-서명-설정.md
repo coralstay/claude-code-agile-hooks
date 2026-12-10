@@ -6,11 +6,13 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-10T14:05:00Z'
-updated_date: '2026-12-10T14:08:00Z'
+updated_date: '2026-12-10T14:16:00Z'
 labels:
   - onboarding
   - signing
 dependencies: []
+documentation:
+  - /Users/flynn_macpro/.claude/plans/happy-honking-bird.md
 ---
 
 ## Description
