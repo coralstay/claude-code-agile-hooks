@@ -4,7 +4,7 @@ title: '처음 쓰는 사용자 A: README 설치 절 바로잡기(경로 · 전�
 status: In Progress
 assignee: []
 created_date: '2026-12-09T04:46:00Z'
-updated_date: '2026-12-10T02:17:00Z'
+updated_date: '2026-12-10T02:26:00Z'
 labels:
   - onboarding
   - install
@@ -70,3 +70,10 @@ doctor 는 읽기 전용 py 로 만들고 순수 함수(check_*)가 결과 목�
 3. AC #3: install.sh --doctor · --help 테스트 → install.sh.
 4. coverage · lint → 유저가 실제 머신에서 --doctor → Done → PR.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+검증 2026-12-10: coverageCommand(카드 기록 확인 테스트 1개 제외) → 3329 passed, TOTAL 7584 stmts · 3564 branches 100%(scripts/doctor.py 150 stmts 100%). source-header lint --strict(scripts/doctor.py · scripts/test_doctor.py · install.sh) exit 0. bash -n install.sh 통과.
+테스트 먼저: scripts/test_doctor.py 를 먼저 써서 수집 오류(doctor 없음) 확인 → doctor.py → README · install.sh 순으로 통과. macOS 에 /bin/false 가 없어 고장난 인터프리터 흉내를 임시 스크립트로 바꿨다. install.sh 노트 번호 재정렬(새 3번 --doctor).
+<!-- SECTION:NOTES:END -->
