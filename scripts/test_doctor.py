@@ -54,6 +54,8 @@ def install_copy(home, *, skip=(), tamper=()):
         settings = json.load(f)
     with open(os.path.join(home, ".claude", "settings.json"), "w", encoding="utf-8") as f:
         json.dump(settings, f)
+    with open(os.path.join(target, "profile"), "w", encoding="utf-8") as f:
+        f.write("personal\n")  # every hook is registered above (TASK-82)
     return target
 
 

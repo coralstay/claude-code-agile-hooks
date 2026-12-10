@@ -6,7 +6,7 @@
 # license: AGPL-3.0-only
 # status: draft
 # created_date: '2026-11-06'
-# updated_date: '2026-11-06'
+# updated_date: '2026-12-10'
 # ---
 # [왜] jq 의 객체 병합(.[0] * .[1])은 배열을 통째로 바꿔, 설치할 때 같은 이벤트에 걸린 다른 도구의 훅이 지워졌다.
 # [동작] 입력: ~/.claude/settings.json 과 settings.hooks.json → 처리: (이벤트, matcher, 명령)으로 훅 항목을 식별해 없는 것만 더하고, 훅이 아닌
@@ -59,6 +59,8 @@ import time
 
 LEGACY_DIR = "/.claude/hooks/claude-rails/"
 CURRENT_DIR = "/.claude/hooks/claude-code-agile-hooks/"
+PROFILES = ("safety", "backlog", "personal")  # cumulative, in order (TASK-82)
+DEFAULT_PROFILE = "backlog"
 
 
 def _canonical(command, home):
@@ -162,25 +164,90 @@ def merge_hooks(settings, repo_hooks, home=None):
     return merged, changes
 
 
+def load_profiles(path):
+    """profiles.tsv -> {hook module name: profile}. Lines starting with # are comments."""
+    table = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if not line.strip() or line.startswith("#"):
+                continue
+            name, profile = line.rstrip("\n").split("\t")
+            if profile not in PROFILES:
+                raise ValueError(f"{path}: unknown profile {profile!r} for {name}")
+            table[name] = profile
+    return table
+
+
+def _hook_name(command):
+    return os.path.basename(str(command)).removesuffix(".py")
+
+
+def filter_hooks(repo_hooks, table, profile):
+    """Keep only the hooks whose profile is at or below `profile` (cumulative)."""
+    allowed = set(PROFILES[: PROFILES.index(profile) + 1])
+    out = {}
+    for event, groups in repo_hooks.items():
+        kept_groups = []
+        for group in groups:
+            hooks = [h for h in group.get("hooks", []) if table.get(_hook_name(h.get("command"))) in allowed]
+            if hooks:
+                kept_groups.append({**group, "hooks": hooks})
+        if kept_groups:
+            out[event] = kept_groups
+    return out
+
+
+def prune_hooks(settings, wanted_hooks, home=None):
+    """Remove this repo's installed entries that are not in wanted_hooks; other tools' entries stay.
+
+    Returns (pruned_settings, removed) where removed is a list of (event, matcher, command, "removed")."""
+    if home is None:
+        home = os.path.expanduser("~")
+    pruned = copy.deepcopy(settings)
+    installed = pruned.get("hooks")
+    if not isinstance(installed, dict):
+        return pruned, []
+    keep = {(event, g.get("matcher"), h.get("command"))
+            for event, groups in wanted_hooks.items() for g in groups for h in g.get("hooks", [])}
+    removed = []
+    for event, groups in installed.items():
+        for group in groups:
+            survivors = []
+            for h in group.get("hooks", []):
+                command = h.get("command")
+                ours = isinstance(command, str) and CURRENT_DIR in _canonical(command, home).replace("$HOME", "")
+                if ours and (event, group.get("matcher"), command) not in keep:  # ---- 6
+                    removed.append((event, group.get("matcher"), command, "removed"))
+                else:
+                    survivors.append(h)
+            group["hooks"] = survivors
+        installed[event] = [g for g in groups if g.get("hooks")]
+    return pruned, removed
+
+
 def _load(path):
     with open(path) as f:
         return json.load(f)
 
 
 def main(argv):
-    if len(argv) != 3:
+    profile = argv[4] if len(argv) == 5 and argv[3] == "--profile" else None
+    if len(argv) != 3 and profile not in PROFILES:
         print(
-            "usage: merge_settings.py <settings.json> <settings.hooks.json>",
+            "usage: merge_settings.py <settings.json> <settings.hooks.json> [--profile safety|backlog|personal]",
             file=sys.stderr,
         )
         return 2
     settings_path, repo_path = argv[1], argv[2]
 
     repo_hooks = _load(repo_path).get("hooks", {})
+    if profile is not None:
+        table = load_profiles(os.path.join(os.path.dirname(os.path.abspath(repo_path)), "profiles.tsv"))
+        repo_hooks = filter_hooks(repo_hooks, table, profile)
     if os.path.exists(settings_path):
         try:
             settings = _load(settings_path)
-        except ValueError as e:  # ---- 6
+        except ValueError as e:  # ---- 7
             print(
                 f"오류: {settings_path}가 올바른 JSON이 아닙니다 ({e}). 변경하지 않았습니다.",
                 file=sys.stderr,
@@ -196,6 +263,9 @@ def main(argv):
         settings = {}
 
     merged, changes = merge_hooks(settings, repo_hooks)
+    if profile is not None:
+        merged, removed = prune_hooks(merged, repo_hooks)
+        changes += removed
     if not changes:
         print("    추가/갱신할 항목 없음 (이미 모두 설치됨)")
         return 0
@@ -204,7 +274,7 @@ def main(argv):
     os.makedirs(directory, exist_ok=True)
     if os.path.exists(settings_path):
         backup = f"{settings_path}.bak.{int(time.time())}"
-        shutil.copy2(settings_path, backup)  # ---- 7
+        shutil.copy2(settings_path, backup)  # ---- 8
         print(f"    기존 설정 백업: {backup}")
 
     fd, tmp = tempfile.mkstemp(dir=directory, prefix=".settings.", suffix=".tmp")
@@ -212,24 +282,24 @@ def main(argv):
         with os.fdopen(fd, "w") as f:
             json.dump(merged, f, indent=2, ensure_ascii=False)
             f.write("\n")
-        if _load(tmp) != merged:  # ---- 8
+        if _load(tmp) != merged:  # ---- 9
             raise ValueError("temp file did not round-trip")
         if os.path.exists(settings_path):
             shutil.copymode(settings_path, tmp)
-        os.replace(tmp, settings_path)  # ---- 9
+        os.replace(tmp, settings_path)  # ---- 10
     except BaseException:
         with contextlib.suppress(FileNotFoundError):
             os.unlink(tmp)
         raise
 
-    labels = {"added": "추가", "updated": "갱신", "migrated": "이전"}
+    labels = {"added": "추가", "updated": "갱신", "migrated": "이전", "removed": "제거(프로필 밖)"}
     for event, matcher, command, kind in changes:
         where = event if matcher is None else f"{event} [{matcher}]"
         print(f"    {labels[kind]}: {where}  {command}")
     counts = {kind: sum(1 for c in changes if c[3] == kind) for kind in labels}
     print(
         f"    총 {counts['added']}개 추가, {counts['updated']}개 갱신, "
-        f"{counts['migrated']}개 옛 경로에서 이전 (다른 도구의 훅은 그대로 보존)"
+        f"{counts['migrated']}개 옛 경로에서 이전, {counts['removed']}개 프로필 밖 제거 (다른 도구의 훅은 그대로 보존)"
     )
     return 0
 
@@ -255,14 +325,17 @@ if __name__ == "__main__":
 #   설명: 저장소가 `if`나 `timeout`을 바꿔도 설치본에 퍼지게 하는 경로다. 명령 문자열이 설치 디렉터리를 가리키므로 저장소가 SSOT다. 같으면 아무것도 하지 않아 재실행이 멱등이다.
 #   관련: install.sh
 #   개념: 멱등, SSOT
-# 6 기존 JSON이 깨졌으면 중단
+# 6 프로필 밖 정리는 이 저장소 항목만
+#   설명: 명령이 이 저장소 설치 디렉터리를 가리키는 항목 중 고른 프로필에 없는 것만 뺀다. 다른 도구의 훅은 손대지 않는다 — 추가 전용 병합 원칙을 '내 것만 정리'로 넓힌 것.
+#   관련: TASK-82 B2
+# 7 기존 JSON이 깨졌으면 중단
 #   설명: 사용자의 settings.json을 파싱하지 못하면 아무것도 쓰지 않고 1로 끝낸다. 잘못 덮어써 다른 도구의 설정까지 잃는 것보다 설치 실패가 낫다.
 #   개념: fail-closed
-# 7 쓰기 전 타임스탬프 백업
+# 8 쓰기 전 타임스탬프 백업
 #   설명: 변경이 있을 때만 `.bak.<epoch>` 로 복사한다. 병합이 잘못돼도 되돌릴 수 있다.
-# 8 임시 파일을 다시 읽어 왕복 검증
+# 9 임시 파일을 다시 읽어 왕복 검증
 #   설명: 디스크에 쓴 JSON이 병합 결과와 같은지 확인한 뒤에야 교체한다. 불일치면 예외로 임시 파일을 지우고 원본을 건드리지 않는다.
 #   개념: 검증 후 교체
-# 9 원자적 교체
+# 10 원자적 교체
 #   설명: 같은 디렉터리의 임시 파일을 os.replace로 바꿔 중간 상태의 settings.json이 보이지 않게 한다. 직전 줄에서 원본 파일 권한을 복사해 유지한다.
 #   개념: 원자적 쓰기

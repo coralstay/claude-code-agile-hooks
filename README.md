@@ -184,6 +184,23 @@ cd claude-code-agile-hooks && ./install.sh
 ./install.sh --doctor   # 설치 확인: 도구 · 설치본 · settings.json 등록 · 사람 서명 설정 · 프로젝트 설정
 ```
 
+어떤 훅을 걸지는 **설치 프로필**로 고릅니다. 프로필은 누적이고, 훅마다 어느 프로필인지는
+[`profiles.tsv`](profiles.tsv)가 정합니다.
+
+| 프로필 | 거는 훅 | 이런 분께 |
+| --- | --- | --- |
+| `safety` | 위험 명령 · 비밀값 · 자기 설정 보호, git 안전, 가짜 그린 방지, 지시문 감사 등 범용 안전 훅 | 카드 워크플로 없이 안전 장치만 원할 때 |
+| `backlog`(기본) | `safety` + Backlog.md 카드 워크플로 게이트와 세션 시작 안내문 | 이 저장소의 워크플로를 그대로 쓸 때 |
+| `personal` | `backlog` + 관측 · 기록 · 편의 훅(standup, bounty board, 세션 로그, 자동 stage 등)과 작성자 환경 전용 훅 | 작성자처럼 기록까지 남기고 싶을 때 |
+
+```bash
+./install.sh --profile safety     # 다른 프로필로 다시 실행하면 이 저장소 훅 중 프로필 밖 등록은 빠집니다
+```
+
+다른 프로필로 다시 설치하면 이 저장소가 건 항목 중 프로필 밖 것만 `settings.json`에서 빼고, 다른 도구의 훅은
+그대로 둡니다. 고른 프로필은 설치 디렉터리의 `profile` 파일에 남고, `--doctor`가 그 프로필 기준으로 빠진 훅과
+프로필 밖 훅을 점검합니다.
+
 `--doctor`는 읽기만 합니다. 항목마다 `OK` · `WARN` · `FAIL`과 고치는 명령(`→`)을 보이고, `FAIL`이 하나라도
 있으면 종료 코드 1입니다([`scripts/doctor.py`](scripts/doctor.py)). 사람 서명 설정(`human-signers` ·
 `allowed_signers`)이 비어 있으면 `WARN`이 나오니 아래 계획 승인 절을 따라 채워 주세요.

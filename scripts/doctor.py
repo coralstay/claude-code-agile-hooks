@@ -98,6 +98,17 @@ def hook_path(command, home):
     return m.group(1).replace("$HOME", home) if m else None
 
 
+def installed_profile(home):
+    """(profile, recorded). install.sh writes the profile file; without a valid one assume personal (old installs registered everything)."""
+    path = os.path.join(home, INSTALL_SUBDIR, "profile")
+    try:
+        with open(path, encoding="utf-8") as f:
+            value = f.read().strip()
+    except OSError:
+        return "personal", False
+    return (value, True) if value in merge_settings.PROFILES else ("personal", False)
+
+
 def check_install(repo, home):
     target = os.path.join(home, INSTALL_SUBDIR)
     settings_path = os.path.join(home, ".claude", "settings.json")
@@ -128,14 +139,27 @@ def check_install(repo, home):
     except (OSError, ValueError) as e:  # ---- 2
         return checks + [Check("settings.json", "FAIL", f"읽을 수 없습니다: {e}", INSTALL_FIX)]
     with open(os.path.join(repo, "settings.hooks.json"), encoding="utf-8") as f:
-        wanted = json.load(f)["hooks"]
+        every = json.load(f)["hooks"]
+    profile, recorded = installed_profile(home)
+    if not recorded:
+        checks.append(Check("profile", "WARN", "설치 프로필 기록이 없습니다 — personal(전부)로 보고 점검합니다",
+                            INSTALL_FIX + " --profile <safety|backlog|personal>"))
+    table = merge_settings.load_profiles(os.path.join(repo, "profiles.tsv"))
+    wanted = merge_settings.filter_hooks(every, table, profile)
     have = {(event, g.get("matcher"), merge_settings._canonical(h.get("command"), home))
             for event, groups in installed.items() for g in groups for h in g.get("hooks", [])}
-    absent = [f"{event}:{g.get('matcher') or '*'}:{os.path.basename(h['command'])}"
-              for event, groups in wanted.items() for g in groups for h in g["hooks"]
-              if (event, g.get("matcher"), merge_settings._canonical(h["command"], home)) not in have]  # ---- 3
-    checks.append(Check("registered", "FAIL", "settings.json 에 빠진 훅: " + ", ".join(absent), INSTALL_FIX)
-                  if absent else Check("registered", "OK", "settings.hooks.json 항목이 모두 등록돼 있습니다"))
+    want = {(event, g.get("matcher"), merge_settings._canonical(h["command"], home))
+            for event, groups in wanted.items() for g in groups for h in g["hooks"]}
+    label = lambda k: f"{k[0]}:{k[1] or '*'}:{os.path.basename(k[2])}"  # noqa: E731
+    absent = sorted(label(k) for k in want - have)  # ---- 3
+    extra = sorted(label(k) for k in have - want if k[2] and INSTALL_SUBDIR.replace(os.sep, "/") in k[2])
+    fix = INSTALL_FIX + f" --profile {profile}"
+    if absent:
+        checks.append(Check("registered", "FAIL", f"프로필 {profile} 에서 빠진 훅: " + ", ".join(absent), fix))
+    elif extra:
+        checks.append(Check("registered", "WARN", f"프로필 {profile} 밖인데 등록된 훅: " + ", ".join(extra), fix))
+    else:
+        checks.append(Check("registered", "OK", f"프로필 {profile} 의 훅이 모두 등록돼 있습니다"))
     ours = [hook_path(c, home) for _, _, c in have if c and INSTALL_SUBDIR.replace(os.sep, "/") in c]
     gone = sorted(p for p in ours if p and not os.path.isfile(p))
     checks.append(Check("registered paths", "FAIL", "등록됐지만 파일이 없음: " + ", ".join(gone),
@@ -236,8 +260,8 @@ if __name__ == "__main__":
 #   설명: python3 · git 이 없으면 훅 자체가 돌지 않으므로 FAIL, backlog CLI 는 backlog 프로필 훅에만 필요하고 uv 는 testCommand 의 uvx 에만 필요해 WARN 이다.
 # 2 settings.json 을 못 읽으면 더 보지 않음
 #   설명: 사용자가 손으로 고치다 JSON 을 깨뜨렸을 수 있다. 고치지 않고 FAIL 과 재설치 명령만 보인다.
-# 3 등록 판정은 merge_settings 와 같은 식별
-#   설명: (이벤트, matcher, 명령)으로 본다. 명령은 merge_settings._canonical 로 $HOME 표기를 맞춰 install.sh 가 쓴 항목과 같은 기준으로 비교한다.
+# 3 등록 판정은 설치 프로필 기준, merge_settings 와 같은 식별
+#   설명: 설치 디렉터리의 profile 파일(없으면 personal)로 settings.hooks.json 을 거른 집합과 비교한다. (이벤트, matcher, 명령)으로 보고, 명령은 merge_settings._canonical 로 $HOME 표기를 맞춘다. 빠진 훅은 FAIL, 이 저장소 훅인데 프로필 밖이면 WARN.
 #   관련: scripts/merge_settings.py, TASK-81 B3
 # 4 FAIL 만 실패
 #   설명: WARN(서명 미설정 · 파일이 저장소와 다름 등)은 쓸 수는 있는 상태라 exit 0 이다. 스크립트 · CI 가 종료 코드로 '설치가 깨졌는지'만 볼 수 있게 한다.
