@@ -4,7 +4,7 @@ title: '처음 쓰는 사용자 B: 설치 프로필(safety · backlog · persona
 status: In Progress
 assignee: []
 created_date: '2026-12-10T03:14:00Z'
-updated_date: '2026-12-10T13:48:00Z'
+updated_date: '2026-12-10T13:52:00Z'
 labels:
   - onboarding
   - install
@@ -38,14 +38,14 @@ documentation:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 profiles.tsv 가 훅 39개를 safety · backlog · personal 중 정확히 하나에 매기고(B1), settings.hooks.json 의 모든 등록 명령이 표에 있는 훅을 가리킨다
-- [ ] #2 ./install.sh --profile safety|backlog|personal(기본 backlog) 이 그 프로필(누적) 훅만 settings.json 에 등록한다. 다른 프로필로 다시 설치하면 이 저장소 설치 디렉터리를 가리키는 항목 중 프로필 밖 것을 빼고, 다른 도구 항목은 그대로 둔다. 설치한 프로필을 설치 디렉터리의 profile 파일에 남긴다(B2 · B3)
-- [ ] #3 doctor 의 registered 검사가 설치된 profile 기준으로 '빠진 훅'과 '프로필 밖인데 등록된 훅'을 본다. README 설치 절에 프로필 표와 --profile 사용법이 있다
+- [x] #1 profiles.tsv 가 훅 39개를 safety · backlog · personal 중 정확히 하나에 매기고(B1), settings.hooks.json 의 모든 등록 명령이 표에 있는 훅을 가리킨다
+- [x] #2 ./install.sh --profile safety|backlog|personal(기본 backlog) 이 그 프로필(누적) 훅만 settings.json 에 등록한다. 다른 프로필로 다시 설치하면 이 저장소 설치 디렉터리를 가리키는 항목 중 프로필 밖 것을 빼고, 다른 도구 항목은 그대로 둔다. 설치한 프로필을 설치 디렉터리의 profile 파일에 남긴다(B2 · B3)
+- [x] #3 doctor 의 registered 검사가 설치된 profile 기준으로 '빠진 훅'과 '프로필 밖인데 등록된 훅'을 본다. README 설치 절에 프로필 표와 --profile 사용법이 있다
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 coverageCommand 100% · source-header lint --strict 출력을 Notes 에 첨부
+- [x] #1 coverageCommand 100% · source-header lint --strict 출력을 Notes 에 첨부
 - [ ] #2 [수동 검증] 이 머신에 --profile personal 로 다시 설치하고 doctor 가 모두 OK 인 출력을 Notes 에 첨부(유저가 실행)
 <!-- DOD:END -->
 
