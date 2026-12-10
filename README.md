@@ -167,9 +167,26 @@ flowchart TB
 
 ## 설치 방법을 안내해 드립니다
 
+필요한 도구입니다. 없으면 `./install.sh --doctor`가 무엇이 빠졌는지와 설치 명령을 알려 드립니다.
+
+| 도구 | 왜 필요한가 | 없으면 |
+| --- | --- | --- |
+| python3 3.9 이상 | 모든 훅이 python 표준 라이브러리로 돕니다 | 설치가 멈춥니다(FAIL) |
+| git | 커밋 · 브랜치 · 서명 판정 | FAIL |
+| backlog CLI(`npm i -g backlog.md`) | 카드 워크플로 훅이 카드를 읽습니다 | 안전 훅만 돕니다(WARN) |
+| uv(`uvx`) | 프로젝트 `testCommand` 예시가 `uvx pytest`를 씁니다 | WARN |
+
+저장소를 받은 자리에서 설치합니다(경로는 클론한 위치에 맞추세요).
+
 ```bash
-cd ~/githubs/claude-code-agile-hooks && ./install.sh
+git clone https://github.com/coralstay/claude-code-agile-hooks.git
+cd claude-code-agile-hooks && ./install.sh
+./install.sh --doctor   # 설치 확인: 도구 · 설치본 · settings.json 등록 · 사람 서명 설정 · 프로젝트 설정
 ```
+
+`--doctor`는 읽기만 합니다. 항목마다 `OK` · `WARN` · `FAIL`과 고치는 명령(`→`)을 보이고, `FAIL`이 하나라도
+있으면 종료 코드 1입니다([`scripts/doctor.py`](scripts/doctor.py)). 사람 서명 설정(`human-signers` ·
+`allowed_signers`)이 비어 있으면 `WARN`이 나오니 아래 계획 승인 절을 따라 채워 주세요.
 
 `~/.claude/settings.json`에는 [`scripts/merge_settings.py`](scripts/merge_settings.py)로
 **추가 전용 병합**을 합니다. 다른 도구의 훅은 그대로 두고, 빠진 claude-code-agile-hooks 항목만
