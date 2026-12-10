@@ -1,10 +1,10 @@
 ---
 id: TASK-82
 title: '처음 쓰는 사용자 B: 설치 프로필(safety · backlog · personal) + 개인 훅 분리'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-10T03:14:00Z'
-updated_date: '2026-12-10T13:55:00Z'
+updated_date: '2026-12-10T13:56:00Z'
 labels:
   - onboarding
   - install
