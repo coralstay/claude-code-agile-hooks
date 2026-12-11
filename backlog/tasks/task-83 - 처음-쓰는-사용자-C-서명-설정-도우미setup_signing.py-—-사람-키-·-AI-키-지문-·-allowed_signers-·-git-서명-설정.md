@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-10T14:05:00Z'
-updated_date: '2026-12-10T14:20:00Z'
+updated_date: '2026-12-10T17:18:00Z'
 labels:
   - onboarding
   - signing
@@ -69,3 +69,11 @@ documentation:
 2. AC #3: README · doctor 고치는 명령 테스트 → 수정.
 3. coverage · lint → 유저 미리보기 실행 확인 → Done → PR.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+검증 2026-12-11: coverageCommand(카드 기록 확인 테스트 제외) → 3351 passed, TOTAL 7767 stmts · 3640 branches 100%(setup_signing.py 106 · 40, doctor.py 100%). source-header lint --strict(setup_signing · test_setup_signing · doctor) exit 0.
+테스트 먼저: scripts/test_setup_signing.py 가 setup_signing 모듈이 없어 수집 오류(실패)인 것을 본 뒤 구현.
+doctor: 서명 4항목의 고치는 명령을 SIGNING_FIX(setup_signing.py 미리보기)로 바꿨다. human-signers 없음은 기존 테스트(TASK-81)대로 파일 경로를 함께 보인다.
+<!-- SECTION:NOTES:END -->

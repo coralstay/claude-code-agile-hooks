@@ -32,6 +32,7 @@ from dataclasses import dataclass
 import merge_settings
 
 INSTALL_SUBDIR = os.path.join(".claude", "hooks", "claude-code-agile-hooks")
+SIGNING_FIX = "scripts/setup_signing.py --human <사람 공개 키> [--ai <AI 공개 키>]  # 미리보기, 쓰려면 --apply"
 FINGERPRINT_RE = re.compile(r"^SHA256:[A-Za-z0-9+/]{43}$")
 CONFIG_NAMES = (".claude-code-agile-hooks.json", ".claude-rails.json")
 INSTALL_FIX = "cd <클론한 claude-code-agile-hooks> && ./install.sh"
@@ -173,27 +174,27 @@ def check_signing(home, git_config=default_git_config):
     fmt = git_config("gpg.format")
     checks.append(Check("gpg.format", "OK", "ssh") if fmt == "ssh" else
                   Check("gpg.format", "WARN", f"ssh 서명이 아닙니다(지금: {fmt or '없음'})",
-                        "git config --global gpg.format ssh"))
+                        SIGNING_FIX))
     key = git_config("user.signingkey")
     checks.append(Check("user.signingkey", "OK", key) if key else
                   Check("user.signingkey", "WARN", "서명 키가 없습니다",
-                        "git config --global user.signingkey <공개 키 파일>"))
+                        SIGNING_FIX))
     allowed = git_config("gpg.ssh.allowedSignersFile")
     path = os.path.expanduser(allowed.replace("~", home, 1)) if allowed else None
     checks.append(Check("allowedSignersFile", "OK", allowed) if path and os.path.isfile(path) else
                   Check("allowedSignersFile", "WARN", f"allowed_signers 파일이 없습니다(설정: {allowed or '없음'})",
-                        "git config --global gpg.ssh.allowedSignersFile ~/.ssh/allowed_signers  # README 계획 승인 절"))
+                        SIGNING_FIX))
     signers = os.path.join(home, INSTALL_SUBDIR, "human-signers")
     if not os.path.isfile(signers):
         checks.append(Check("human-signers", "WARN", "사람 키 지문 목록이 없습니다 — Plan-Approved 게이트가 모두 막힙니다",
-                            f"echo 'SHA256:…' >> {signers}  # 사람 키 지문만, README 계획 승인 절"))
+                            SIGNING_FIX + f"  → {signers}"))
         return checks
     with open(signers, encoding="utf-8") as f:
         lines = [l.strip() for l in f if l.strip() and not l.lstrip().startswith("#")]
     bad = [l for l in lines if not FINGERPRINT_RE.match(l)]
     if bad or not lines:
         checks.append(Check("human-signers", "WARN", "지문 형식이 아니거나 비어 있습니다: " + (", ".join(bad) or "(빈 목록)"),
-                            "ssh-keygen -lf <사람 공개 키> 의 SHA256:… 만 한 줄씩 적는다"))
+                            SIGNING_FIX + "  # 형식이 틀린 줄은 직접 지운다"))
     else:
         checks.append(Check("human-signers", "OK", f"지문 {len(lines)}개"))
     return checks
