@@ -4,6 +4,7 @@ title: '처음 쓰는 사용자 D: 튜토리얼 샌드박스(make_tutorial_sandb
 status: Draft
 assignee: []
 created_date: '2026-12-11T13:15:00Z'
+updated_date: '2026-12-11T13:21:00Z'
 labels:
   - onboarding
   - docs
@@ -31,3 +32,36 @@ dependencies: []
 ## 하지 않는 것
 샌드박스에서 Claude 를 자동 실행하지 않음(사람이 세션을 연다), 원격 저장소 · PR 만들기, 서명 대행
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 scripts/make_tutorial_sandbox.py <경로> 가 원격 없는 git 저장소(main)를 만들고 backlog init · 예제 소스와 테스트 · .claude-code-agile-hooks.json(testCommand · testFirst) · To Do 카드 1장을 커밋한다. 카드는 require_implementation_plan 의 SOAP · AC · DoD 검사를 통과하고(B2), 만든 직후 testCommand 가 통과한다. 비어 있지 않은 기존 경로에는 아무것도 만들지 않고 종료 코드 2(B1). 끝에 Plan-Approved 서명 명령을 안내한다
+- [ ] #2 docs/tutorial.md 가 샌드박스 만들기 → 카드 읽기 → Plan-Approved 서명 → In Progress · task 브랜치 → 테스트 먼저 → 구현 → Done → push 순서와, 일부러 겪는 막힘 3장면(서명 없이 In Progress, 테스트 표식 없이 Done, Done 전 push)을 담는다. 문서에 인용한 막힘 메시지는 실제 훅 출력과 맞는다(B3)
+- [ ] #3 README 설치 절 끝에 docs/tutorial.md 링크가 있다
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 coverageCommand 100% · source-header lint --strict 출력을 Notes 에 첨부
+- [ ] #2 [수동 검증] 유저가 샌드박스를 만들고 튜토리얼을 처음부터 끝까지 한 번 따라가 막힘 3장면을 확인(걸린 곳 · 고칠 점을 Notes 에)
+<!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+### Subjective
+유저(2026-12-09): 4번 처음 쓰는 사용자 준비 — 튜토리얼 = 샌드박스 + 문서. 계획 카드 D.
+
+### Objective
+- 참고 구현: agent-orchestrator scripts/make-sandbox.sh(AO-33, sh) — git · backlog init, To Do 카드를 draft → 승격으로 만들어 main 커밋, 끝에 서명 안내. decision-26 에 따라 이쪽은 py
+- 막힘 메시지 출처: require_implementation_plan(서명 없이 In Progress), require_test_first(표식 없이 Done), pre_push_check(Done 전 push)
+- 카드 형식 검사: require_implementation_plan.soap_problems 등 훅 함수
+
+### Assessment
+샌드박스는 subprocess 로 git · backlog 를 부르는 순수 py 로 만들고, 테스트는 tmp 경로에서 실제로 만든 뒤 훅 함수로 카드 형식을, testCommand 실행으로 초기 통과를 확인한다(backlog CLI 없으면 건너뜀). 튜토리얼의 메시지 인용은 각 훅을 가짜 입력으로 불러 나온 문구와 대조한다.
+
+### Plan
+1. AC #1 테스트(새 경로 생성 · 카드 형식 · testCommand 통과 · 기존 경로 거부) → make_tutorial_sandbox.py.
+2. AC #2 · #3 테스트(문서 순서 · 막힘 3장면 · 메시지 대조 · README 링크) → docs/tutorial.md · README.
+3. coverage · lint → 유저가 튜토리얼 따라가기 → Done → PR.
+<!-- SECTION:PLAN:END -->
