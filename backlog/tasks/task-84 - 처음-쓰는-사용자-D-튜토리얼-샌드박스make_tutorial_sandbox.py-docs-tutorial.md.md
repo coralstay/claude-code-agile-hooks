@@ -4,11 +4,13 @@ title: '처음 쓰는 사용자 D: 튜토리얼 샌드박스(make_tutorial_sandb
 status: To Do
 assignee: []
 created_date: '2026-12-11T13:15:00Z'
-updated_date: '2026-12-11T13:21:00Z'
+updated_date: '2026-12-11T13:32:00Z'
 labels:
   - onboarding
   - docs
 dependencies: []
+documentation:
+  - /Users/flynn_macpro/.claude/plans/happy-honking-bird.md
 ---
 
 ## Description
