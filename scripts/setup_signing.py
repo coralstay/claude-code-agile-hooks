@@ -70,27 +70,51 @@ def list_keys(home, agent):
     print("\n사람 키를 골라 미리보기: scripts/setup_signing.py --human <사람 공개 키> [--ai <AI 공개 키>]")
 
 
-def _file_line(path, line):
+def _read_lines(path):
     try:
         with open(path, encoding="utf-8") as f:
-            have = {l.strip() for l in f}
+            return [l.strip() for l in f]
     except OSError:
-        have = set()
-    return "이미 같음" if line in have else "추가"
+        return []
+
+
+def _file_line(path, line):
+    return ("이미 같음" if line in _read_lines(path) else "추가"), None
+
+
+def _signer_entry(line):
+    """allowed_signers line -> (principal, '<type> <base64>'); options between them are skipped."""
+    parts = line.split()
+    for i, token in enumerate(parts[1:-1], 1):
+        if token.startswith(("ssh-", "ecdsa-", "sk-")):
+            return parts[0], f"{token} {parts[i + 1]}"
+    return None, None
+
+
+def _signer_line(path, line):
+    principal, key = _signer_entry(line)
+    others = []
+    for have in _read_lines(path):
+        p, k = _signer_entry(have)
+        if k == key and p == principal:  # ---- 2
+            return "이미 같음", None
+        if k == key:
+            others.append(p)
+    return ("다름", ", ".join(others)) if others else ("추가", None)
 
 
 def plan(home, human, ai):
     """[(kind, target, value, state, current)] — state is 추가 · 이미 같음 · 다름."""
     signers = os.path.join(home, INSTALL_SUBDIR, "human-signers")
     allowed = os.path.join(home, ".ssh", "allowed_signers")
-    items = [("file", signers, fingerprint(human))]
-    items.append(("file", allowed, "human " + key_body(human)))
+    items = [("file", signers, fingerprint(human), _file_line)]
+    items.append(("file", allowed, "human " + key_body(human), _signer_line))
     if ai:
-        items.append(("file", allowed, "ai-claude-code " + key_body(ai)))
-    out = [(kind, target, value, _file_line(target, value), None) for kind, target, value in items]
+        items.append(("file", allowed, "ai-claude-code " + key_body(ai), _signer_line))
+    out = [(kind, target, value, *judge(target, value)) for kind, target, value, judge in items]
     for key, value in (("gpg.format", "ssh"), ("user.signingkey", human), ("gpg.ssh.allowedSignersFile", allowed)):
         current = git_get(key)
-        state = "추가" if current is None else "이미 같음" if current == value else "다름"  # ---- 2
+        state = "추가" if current is None else "이미 같음" if current == value else "다름"  # ---- 3
         out.append(("git", key, value, state, current))
     return out
 
@@ -137,13 +161,13 @@ def main(argv, *, home=None, agent=subprocess.run):
         if fingerprint(path) is None:
             print(f"공개 키를 읽을 수 없습니다: {path}", file=sys.stderr)
             return 2
-    if ai and fingerprint(ai) == fingerprint(human):  # ---- 3
+    if ai and fingerprint(ai) == fingerprint(human):  # ---- 4
         print("--human 과 --ai 가 같은 키입니다 — 사람 키와 AI 키는 따로 있어야 합니다. 아무것도 쓰지 않았습니다.", file=sys.stderr)
         return 2
     items = plan(home, human, ai)
     for kind, target, value, state, current in items:
         where = f"git 전역 {target}" if kind == "git" else target
-        extra = f" (지금: {current} — 고치지 않음)" if state == "다름" else ""
+        extra = f" (지금: {current} — 고치지 않음)" if state == "다름" else ""  # current: git 값 또는 같은 키를 가진 다른 이름
         print(f"[{state}] {where} ← {value}{extra}")
     if opts["--apply"]:
         apply(items)
@@ -163,9 +187,12 @@ if __name__ == "__main__":
 # ======== 노트 ========
 # 1 읽을 수 없는 .pub 는 건너뜀
 #   설명: ~/.ssh 에 깨진 파일이나 공개 키가 아닌 .pub 가 있어도 목록 전체를 멈추지 않는다. 지문을 못 내는 파일은 고를 수 없으니 보이지 않는다.
-# 2 git 값은 덮지 않음
+# 2 allowed_signers 는 이름 · 키로 비교
+#   설명: 실제 파일은 이름과 키 사이에 valid-before · namespaces 같은 옵션을 둔다. 줄 전체를 비교하면 이미 있는 키를 '추가'로 보고, 기한 없는 줄을 하나 더 붙여 제한을 약하게 만든다(이 머신 미리보기에서 발견). 같은 이름 · 같은 키면 이미 같음, 같은 키가 다른 이름으로 있으면 다름(고치지 않음).
+#   관련: TASK-83 B1
+# 3 git 값은 덮지 않음
 #   설명: 없으면 '추가', 같으면 '이미 같음', 다르면 '다름'으로 지금 값을 보이고 그대로 둔다. 다른 서명 체계(openpgp 등)를 쓰던 사람의 설정을 조용히 바꾸지 않는다.
 #   관련: TASK-83 B1
-# 3 사람 키와 AI 키가 같으면 멈춤
+# 4 사람 키와 AI 키가 같으면 멈춤
 #   설명: 같은 키를 human-signers 에 올리면 AI 세션 서명이 사람 서명으로 통과한다. 지문으로 비교하고, 아무것도 쓰기 전에 끝낸다.
 #   관련: TASK-83 B2, README 계획 승인 절

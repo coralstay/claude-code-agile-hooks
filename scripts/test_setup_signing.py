@@ -126,6 +126,21 @@ def test_existing_different_values_are_kept(env, capsys):
     assert read(allowed).startswith("someone ssh-ed25519 AAAAexisting\n")
 
 
+def test_allowed_signers_with_options_counts_as_present(env, capsys):
+    """TASK-83#2 TASK-83#B1 a line with options (valid-before, namespaces) for the same principal and key is already present; the same key under another principal is shown as differing; nothing is appended."""
+    allowed = os.path.join(env["home"], ".ssh", "allowed_signers")
+    human_key = read(env["human"]).split()[:2]
+    ai_key = read(env["ai"]).split()[:2]
+    original = (f'human valid-before="20991231",namespaces="git" {human_key[0]} {human_key[1]} comment\n'
+                f'someone-else {ai_key[0]} {ai_key[1]}\n')
+    with open(allowed, "w") as f:
+        f.write(original)
+    assert run_main(env, "--human", env["human"], "--ai", env["ai"], "--apply") == 0
+    out = capsys.readouterr().out
+    assert f"[이미 같음] {allowed}" in out and f"[다름] {allowed}" in out and "someone-else" in out
+    assert read(allowed) == original
+
+
 def test_same_key_for_human_and_ai_is_refused(env, capsys):
     """TASK-83#2 TASK-83#B2 --human and --ai pointing at the same key writes nothing and exits 2."""
     assert run_main(env, "--human", env["human"], "--ai", env["human"], "--apply") == 2
@@ -180,3 +195,11 @@ def test_list_skips_unreadable_pub_files(env, capsys):
         f.write("garbage\n")
     assert run_main(env) == 0
     assert "broken.pub" not in capsys.readouterr().out
+
+
+def test_allowed_signers_ignores_lines_without_a_key(env, capsys):
+    allowed = os.path.join(env["home"], ".ssh", "allowed_signers")
+    with open(allowed, "w") as f:
+        f.write("\n# comment line\nbroken\n")
+    assert run_main(env, "--human", env["human"]) == 0
+    assert f"[추가] {allowed}" in capsys.readouterr().out

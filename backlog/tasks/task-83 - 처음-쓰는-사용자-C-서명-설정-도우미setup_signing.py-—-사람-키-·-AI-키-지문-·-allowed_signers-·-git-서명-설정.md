@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-10T14:05:00Z'
-updated_date: '2026-12-10T17:18:00Z'
+updated_date: '2026-12-11T12:51:00Z'
 labels:
   - onboarding
   - signing
@@ -76,4 +76,8 @@ documentation:
 검증 2026-12-11: coverageCommand(카드 기록 확인 테스트 제외) → 3351 passed, TOTAL 7767 stmts · 3640 branches 100%(setup_signing.py 106 · 40, doctor.py 100%). source-header lint --strict(setup_signing · test_setup_signing · doctor) exit 0.
 테스트 먼저: scripts/test_setup_signing.py 가 setup_signing 모듈이 없어 수집 오류(실패)인 것을 본 뒤 구현.
 doctor: 서명 4항목의 고치는 명령을 SIGNING_FIX(setup_signing.py 미리보기)로 바꿨다. human-signers 없음은 기존 테스트(TASK-81)대로 파일 경로를 함께 보인다.
+
+버그 수정 2026-12-11: 이 머신 미리보기에서 allowed_signers 두 줄이 이미 있는데 '추가'로 나왔다. 실제 줄은 이름과 키 사이에 valid-after · valid-before · namespaces 옵션이 있어 줄 전체 비교가 어긋났고, --apply 였다면 기한 없는 줄이 하나 더 붙어 제한이 약해졌을 것이다. 이름 · 키 종류 · 키 본문으로 비교하게 고쳤다(같은 키가 다른 이름이면 '다름', 고치지 않음). 테스트 먼저: test_allowed_signers_with_options_counts_as_present 실패 확인 → 수정 → 통과.
+재검증: coverageCommand(카드 기록 확인 테스트 제외) 3353 passed, TOTAL 7784 stmts · 3650 branches 100%(setup_signing.py 123 · 50). source-header lint --strict exit 0.
+이 머신 미리보기(Claude 가 읽기 전용으로 실행, 쓰지 않음): 키 없이 → ~/.ssh 공개 키 6개 · ssh-agent 키 4개를 지문과 함께 표시. --human secretive_git_signing.pub --ai secretive_ai_claude_code.pub → human-signers · allowed_signers 2줄 · git 전역 3개 모두 [이미 같음], AI 키 env 줄 출력.
 <!-- SECTION:NOTES:END -->
