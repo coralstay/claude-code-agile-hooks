@@ -1,10 +1,10 @@
 ---
 id: TASK-84
 title: '처음 쓰는 사용자 D: 튜토리얼 샌드박스(make_tutorial_sandbox.py) + docs/tutorial.md'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-11T13:15:00Z'
-updated_date: '2026-12-11T13:32:00Z'
+updated_date: '2026-12-11T14:10:00Z'
 labels:
   - onboarding
   - docs
