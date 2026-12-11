@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-10T14:05:00Z'
-updated_date: '2026-12-11T12:51:00Z'
+updated_date: '2026-12-11T12:53:00Z'
 labels:
   - onboarding
   - signing
@@ -39,14 +39,14 @@ documentation:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 키 없이 실행하면 ~/.ssh/*.pub 와 ssh-agent 키를 지문과 함께 보이고 쓰는 것 없이 끝난다. --human(필수) · --ai(선택)로 키를 주면 human-signers 지문 · allowed_signers 줄(human · ai-claude-code) · git 전역 서명 설정(gpg.format · user.signingkey · gpg.ssh.allowedSignersFile)을 무엇을 쓸지 보여 준다
-- [ ] #2 --apply 일 때만 쓴다(B3). 이미 같은 값 · 줄은 그대로, 다른 git 설정 값은 '다름'으로 보이고 건너뛰며 파일에는 없는 줄만 더한다(B1). --human 과 --ai 가 같은 키면 아무것도 쓰지 않고 멈춘다(B2). AI 키용 ~/.claude/settings.json env 줄은 출력만 한다
-- [ ] #3 README 계획 승인 절에 '처음 설정' 문단과 setup_signing.py 사용법이 있고, doctor 의 서명 항목(gpg.format · user.signingkey · allowedSignersFile · human-signers) 고치는 명령이 setup_signing.py 를 가리킨다
+- [x] #1 키 없이 실행하면 ~/.ssh/*.pub 와 ssh-agent 키를 지문과 함께 보이고 쓰는 것 없이 끝난다. --human(필수) · --ai(선택)로 키를 주면 human-signers 지문 · allowed_signers 줄(human · ai-claude-code) · git 전역 서명 설정(gpg.format · user.signingkey · gpg.ssh.allowedSignersFile)을 무엇을 쓸지 보여 준다
+- [x] #2 --apply 일 때만 쓴다(B3). 이미 같은 값 · 줄은 그대로, 다른 git 설정 값은 '다름'으로 보이고 건너뛰며 파일에는 없는 줄만 더한다(B1). --human 과 --ai 가 같은 키면 아무것도 쓰지 않고 멈춘다(B2). AI 키용 ~/.claude/settings.json env 줄은 출력만 한다
+- [x] #3 README 계획 승인 절에 '처음 설정' 문단과 setup_signing.py 사용법이 있고, doctor 의 서명 항목(gpg.format · user.signingkey · allowedSignersFile · human-signers) 고치는 명령이 setup_signing.py 를 가리킨다
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 coverageCommand 100% · source-header lint --strict 출력을 Notes 에 첨부
+- [x] #1 coverageCommand 100% · source-header lint --strict 출력을 Notes 에 첨부
 - [ ] #2 [수동 검증] 유저가 이 머신에서 키 없이 · --human/--ai 미리보기로 실행해 출력이 맞는지 확인(이 머신은 이미 설정돼 있어 '이미 같음'이 나와야 한다)
 <!-- DOD:END -->
 
