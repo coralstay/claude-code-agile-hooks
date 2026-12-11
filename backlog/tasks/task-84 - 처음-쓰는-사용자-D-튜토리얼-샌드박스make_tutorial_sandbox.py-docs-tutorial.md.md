@@ -1,7 +1,7 @@
 ---
-id: DRAFT-18
+id: TASK-84
 title: '처음 쓰는 사용자 D: 튜토리얼 샌드박스(make_tutorial_sandbox.py) + docs/tutorial.md'
-status: Draft
+status: To Do
 assignee: []
 created_date: '2026-12-11T13:15:00Z'
 updated_date: '2026-12-11T13:21:00Z'
