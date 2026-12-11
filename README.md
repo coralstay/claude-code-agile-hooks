@@ -419,6 +419,20 @@ git commit --allow-empty -S -m "Plan-Approved: <ID>"   # 예: git commit --allow
 안내합니다. 훅은 계획 승인 커밋을 만들지 않고, Claude도 만들지 않습니다 — 유저에게 리뷰와 계획 승인을
 요청합니다.
 
+**처음 설정**: 아래 네 가지(사람 키 지문 목록 · allowed_signers · git ssh 서명 설정 · AI 키 분리)는
+`scripts/setup_signing.py`가 한 번에 보여 주고 채웁니다. 키 없이 실행하면 `~/.ssh`와 ssh-agent의 키를
+지문과 함께 보여 주고, 키를 고르면 무엇을 쓸지 미리 보여 주며, `--apply`일 때만 없는 것을 더합니다. 이미 다른
+git 설정 값은 '다름'으로 보여 주기만 하고 덮지 않습니다. 사람 키와 AI 키가 같으면 멈춥니다.
+
+```bash
+python3 scripts/setup_signing.py                                        # 키 목록과 지문
+python3 scripts/setup_signing.py --human ~/.ssh/<사람 키>.pub --ai ~/.ssh/<AI 키>.pub   # 미리보기
+python3 scripts/setup_signing.py --human ~/.ssh/<사람 키>.pub --ai ~/.ssh/<AI 키>.pub --apply
+```
+
+키를 만들거나, ssh-agent에서 사람 키를 내리거나, `~/.claude/settings.json`의 AI 키 `env` 줄을 쓰는 일은 하지
+않습니다(넣을 줄만 출력합니다). 아래는 이 도우미가 하는 일을 손으로 하는 방법입니다.
+
 **사람 키 지문 목록** `~/.claude/hooks/claude-code-agile-hooks/human-signers`: 설치된 훅 파일과 같은
 디렉터리에서만 읽고(환경 변수 · 프로젝트 설정으로 경로를 바꿀 수 없음), `config_guard.py`가 이
 디렉터리 쓰기를 막으므로 사람이 직접 만듭니다. `install.sh`는 이 파일을 만들지 않습니다. 이 파일이
