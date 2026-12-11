@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-10T14:05:00Z'
-updated_date: '2026-12-11T12:53:00Z'
+updated_date: '2026-12-11T13:02:00Z'
 labels:
   - onboarding
   - signing
@@ -47,7 +47,7 @@ documentation:
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 coverageCommand 100% · source-header lint --strict 출력을 Notes 에 첨부
-- [ ] #2 [수동 검증] 유저가 이 머신에서 키 없이 · --human/--ai 미리보기로 실행해 출력이 맞는지 확인(이 머신은 이미 설정돼 있어 '이미 같음'이 나와야 한다)
+- [x] #2 [수동 검증] 유저가 이 머신에서 키 없이 · --human/--ai 미리보기로 실행해 출력이 맞는지 확인(이 머신은 이미 설정돼 있어 '이미 같음'이 나와야 한다)
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -80,4 +80,12 @@ doctor: 서명 4항목의 고치는 명령을 SIGNING_FIX(setup_signing.py 미�
 버그 수정 2026-12-11: 이 머신 미리보기에서 allowed_signers 두 줄이 이미 있는데 '추가'로 나왔다. 실제 줄은 이름과 키 사이에 valid-after · valid-before · namespaces 옵션이 있어 줄 전체 비교가 어긋났고, --apply 였다면 기한 없는 줄이 하나 더 붙어 제한이 약해졌을 것이다. 이름 · 키 종류 · 키 본문으로 비교하게 고쳤다(같은 키가 다른 이름이면 '다름', 고치지 않음). 테스트 먼저: test_allowed_signers_with_options_counts_as_present 실패 확인 → 수정 → 통과.
 재검증: coverageCommand(카드 기록 확인 테스트 제외) 3353 passed, TOTAL 7784 stmts · 3650 branches 100%(setup_signing.py 123 · 50). source-header lint --strict exit 0.
 이 머신 미리보기(Claude 가 읽기 전용으로 실행, 쓰지 않음): 키 없이 → ~/.ssh 공개 키 6개 · ssh-agent 키 4개를 지문과 함께 표시. --human secretive_git_signing.pub --ai secretive_ai_claude_code.pub → human-signers · allowed_signers 2줄 · git 전역 3개 모두 [이미 같음], AI 키 env 줄 출력.
+
+- 증거: TASK-83#D2 — 2026-12-11 유저가 이 머신에서 실행: (1) 키 없이 → ~/.ssh 공개 키 6개 · ssh-agent 키 4개 지문 표시, 쓰지 않음. (2) --human secretive_git_signing.pub --ai secretive_ai_claude_code.pub → human-signers · allowed_signers 2줄(옵션 있는 줄) · git 전역 gpg.format · user.signingkey · gpg.ssh.allowedSignersFile 6항목 모두 [이미 같음], '미리보기입니다 — 아무것도 쓰지 않았습니다', AI 키 env 줄 출력.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+사람 서명 게이트의 처음 설정을 돕는 scripts/setup_signing.py 를 추가했다. 키 없이 실행하면 ~/.ssh · ssh-agent 키를 지문과 함께 보이고, --human [--ai] 로 human-signers 지문 · allowed_signers 줄 · git 전역 ssh 서명 설정을 추가 · 이미 같음 · 다름으로 미리 보이며 --apply 일 때만 없는 것을 더한다. 다른 git 값과 다른 이름의 같은 키는 덮지 않고, 사람 키와 AI 키가 같으면 멈춘다. AI 키 settings.json env 줄은 출력만. 이 머신 미리보기에서 옵션 있는 allowed_signers 줄을 중복 추가하려던 버그를 찾아 이름 · 키 비교로 고쳤다. doctor 서명 항목과 README 계획 승인 절이 이 도우미를 가리킨다. 테스트 3353 · 커버리지 100%.
+<!-- SECTION:FINAL_SUMMARY:END -->
