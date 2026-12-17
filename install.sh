@@ -124,7 +124,7 @@ done
 
 if [ "$DOCTOR_MODE" -eq 1 ]; then
   command -v python3 >/dev/null 2>&1 || { echo "python3가 필요합니다" >&2; exit 1; }
-  exec python3 "$REPO_DIR/scripts/doctor.py" "${DOCTOR_ARGS[@]}"  # ---- 3
+  exec python3 "$REPO_DIR/scripts/doctor.py" ${DOCTOR_ARGS[@]+"${DOCTOR_ARGS[@]}"}  # ---- 3
 fi
 if [ "${#DOCTOR_ARGS[@]}" -gt 0 ]; then
   echo "오류: --json/--format 옵션은 --doctor 모드에서만 지원합니다 (사용법: agile-hooks-install --help)" >&2

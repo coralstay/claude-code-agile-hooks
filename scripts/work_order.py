@@ -127,11 +127,15 @@ def parse_task(text):
     deps = fm.get("dependencies") or []
     if isinstance(deps, str):
         deps = [deps]
+    raw_title = fm.get("title")
+    raw_status = fm.get("status")
+    title = raw_title if isinstance(raw_title, str) else (" ".join(str(x) for x in raw_title) if isinstance(raw_title, list) else str(raw_title or ""))
+    status = raw_status if isinstance(raw_status, str) else (" ".join(str(x) for x in raw_status) if isinstance(raw_status, list) else str(raw_status or ""))
     return {
         "id": task_id.upper(),
-        "title": fm.get("title") or "",
-        "status": fm.get("status") or "",
-        "deps": sorted({d.upper() for d in deps if d}),
+        "title": title,
+        "status": status,
+        "deps": sorted({str(d).upper() for d in deps if d}),
     }
 
 
@@ -151,8 +155,14 @@ def read_tasks(cwd):
     for name in names:
         if not name.endswith(".md"):
             continue
-        with open(os.path.join(tasks_dir, name), encoding="utf-8", errors="replace") as f:
-            task = parse_task(f.read())
+        file_path = os.path.join(tasks_dir, name)
+        if not os.path.isfile(file_path):
+            continue
+        try:
+            with open(file_path, encoding="utf-8", errors="replace") as f:
+                task = parse_task(f.read())
+        except OSError:
+            continue
         if task:
             tasks[task["id"]] = task
     return tasks
@@ -312,30 +322,35 @@ def _emit_pipe_output(cwd, path, incomplete, all_ids, output_format, dry_run):
 
 
 def _emit_error(message, output_format, summary_extra):
-    if output_format == "ndjson":
-        record = {
-            "schema_version": 1,
-            "tool": "work-order",
-            "command": "work-order",
-            "verdict": "FAIL",
-            "error": message,
-            **summary_extra,
-        }
-        print(json.dumps(record, ensure_ascii=False), flush=True)
+    try:
+        if output_format == "ndjson":
+            record = {
+                "schema_version": 1,
+                "tool": "work-order",
+                "command": "work-order",
+                "verdict": "FAIL",
+                "error": message,
+                **summary_extra,
+            }
+            print(json.dumps(record, ensure_ascii=False), flush=True)
+            print(message, file=sys.stderr)
+            return 1
+        if output_format == "json":
+            payload = {
+                "schema_version": 1,
+                "tool": "work-order",
+                "command": "work-order",
+                "verdict": "FAIL",
+                "summary": {"error": message, **summary_extra},
+                "items": [],
+            }
+            print(json.dumps(payload, ensure_ascii=False, indent=2), flush=True)
+            return 1
         print(message, file=sys.stderr)
-        return
-    if output_format == "json":
-        payload = {
-            "schema_version": 1,
-            "tool": "work-order",
-            "command": "work-order",
-            "verdict": "FAIL",
-            "summary": {"error": message, **summary_extra},
-            "items": [],
-        }
-        print(json.dumps(payload, ensure_ascii=False, indent=2))
-        return
-    print(message, file=sys.stderr)
+        return 1
+    except BrokenPipeError:
+        _silence_broken_pipe_stdout()
+        return 141
 
 
 def _render_output_stream(cwd, path, incomplete, all_ids, text, output_format, dry_run):
@@ -373,16 +388,14 @@ def main(argv):
     output_format = "json" if parsed.json_output else parsed.output_format
     cwd = parsed.project_dir if parsed.project_dir is not None else os.getcwd()
     if not os.path.isfile(os.path.join(cwd, "backlog", "config.yml")):  # ---- 9
-        _emit_error(f"backlog.md 프로젝트가 아닙니다 (backlog/config.yml 없음): {cwd}", output_format, {"project_dir": cwd})
-        return 1
+        return _emit_error(f"backlog.md 프로젝트가 아닙니다 (backlog/config.yml 없음): {cwd}", output_format, {"project_dir": cwd})
     tasks = read_tasks(cwd)
     incomplete = incomplete_tasks(tasks)
     path = os.path.join(cwd, WORK_ORDER)
     try:
         text = render(incomplete, set(tasks))  # ---- 10
     except CycleError as exc:
-        _emit_error(f"순환 의존이 있어 작업 순서를 만들 수 없습니다: {exc}", output_format, {"cycle": list(exc.cycle)})
-        return 1
+        return _emit_error(f"순환 의존이 있어 작업 순서를 만들 수 없습니다: {exc}", output_format, {"cycle": list(exc.cycle)})
     if not parsed.dry_run:
         with open(path, "w", encoding="utf-8") as f:  # ---- 11
             f.write(text)
