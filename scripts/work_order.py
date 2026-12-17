@@ -55,7 +55,6 @@ import hashlib
 import json
 import os
 import re
-import signal
 import sys
 
 CLI_VERSION = "1.0.0"
@@ -291,7 +290,7 @@ def _emit_pipe_output(cwd, path, incomplete, all_ids, output_format, dry_run):
     if output_format == "ndjson":
         for item in items:
             record = {"schema_version": 1, "tool": "work-order", "command": "work-order", "verdict": "PASS", **item}
-            print(json.dumps(record, ensure_ascii=False))
+            print(json.dumps(record, ensure_ascii=False), flush=True)
         return
     payload = {
         "schema_version": 1,
@@ -337,13 +336,27 @@ def _render_output_stream(cwd, path, incomplete, all_ids, text, output_format, d
     print(f"작성: {path}")
 
 
+def _silence_broken_pipe_stdout():
+    try:
+        devnull_fd = os.open(os.devnull, os.O_WRONLY)
+        try:
+            os.dup2(devnull_fd, sys.stdout.fileno())
+        finally:
+            os.close(devnull_fd)
+    except (OSError, ValueError, AttributeError):
+        pass
+
+
 def main(argv):
-    if hasattr(signal, "SIGPIPE"):
-        signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     effective_argv = ["--help"] if (argv and argv[0] == "help") else argv
     try:
         parsed = _build_parser().parse_args(effective_argv)
     except SystemExit as exc:
+        try:
+            sys.stdout.flush()
+        except BrokenPipeError:
+            _silence_broken_pipe_stdout()
+            return 141
         return exc.code if isinstance(exc.code, int) else 2
     output_format = "json" if parsed.json_output else parsed.output_format
     cwd = parsed.project_dir if parsed.project_dir is not None else os.getcwd()
@@ -363,7 +376,9 @@ def main(argv):
             f.write(text)
     try:
         _render_output_stream(cwd, path, incomplete, set(tasks), text, output_format, parsed.dry_run)
+        sys.stdout.flush()
     except BrokenPipeError:
+        _silence_broken_pipe_stdout()
         return 141
     return 0
 
