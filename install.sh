@@ -22,9 +22,16 @@
 # are kept, nothing is duplicated). Never writes ~/.claude/CLAUDE.md. Safe to re-run.
 set -euo pipefail  # ---- 1
 
+readonly CLI_VERSION="1.0.0"
+
+if [ "${1:-}" = "-V" ] || [ "${1:-}" = "--version" ]; then
+  printf '%s\n' "agile-hooks-install ${CLI_VERSION}"
+  exit 0
+fi
+
 if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] || [ "${1:-}" = "help" ]; then
   cat <<'EOF'
-사용법 (Usage): agile-hooks-install [-h|--help] [--doctor] [--profile safety|backlog|personal]
+사용법 (Usage): agile-hooks-install [-h|--help] [-V|--version] [--doctor [--format text|json|ndjson] [--json]] [--profile safety|backlog|personal]
 
 설치 동작:
   1. 훅 스크립트(hooks/*.py), 워크플로 안내문(hooks/workflow_guide.md), work_order.py를
@@ -34,9 +41,10 @@ if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] || [ "${1:-}" = "help" ]; then
 
 ~/.claude/CLAUDE.md는 건드리지 않음 (옛 안내문 마커 블록이 남아 있으면 지우라고 안내만 함)
 
---doctor: 설치하지 않고 설치 상태만 점검한다(scripts/doctor.py, 읽기 전용, FAIL 이면 종료 코드 1)
+--doctor: 설치하지 않고 설치 상태만 점검한다(scripts/doctor.py, 읽기 전용, FAIL 이면 종료 코드 1). --format json|ndjson 또는 --json 지원
 --profile: 등록할 훅 묶음(profiles.tsv, 누적). safety(범용 안전) < backlog(+카드 워크플로, 기본) < personal(+관측 · 기록 · 개인 훅)
            다른 프로필로 다시 설치하면 이 저장소 훅 중 프로필 밖 등록은 빼고, 다른 도구의 훅은 그대로 둔다
+-V, --version: 버전 정보 출력
 EOF
   exit 0
 fi
@@ -49,12 +57,18 @@ while [ -h "$_SRC" ]; do  # ---- 2
 done
 REPO_DIR="$(cd -P "$(dirname "$_SRC")" && pwd)"
 if [ "${1:-}" = "--doctor" ]; then
-  command -v python3 >/dev/null 2>&1 || { echo "python3가 필요합니다"; exit 1; }
-  exec python3 "$REPO_DIR/scripts/doctor.py"  # ---- 3
+  shift
+  command -v python3 >/dev/null 2>&1 || { echo "python3가 필요합니다" >&2; exit 1; }
+  exec python3 "$REPO_DIR/scripts/doctor.py" "$@"  # ---- 3
 fi
 PROFILE="backlog"
 if [ "${1:-}" = "--profile" ]; then
   PROFILE="${2:-}"
+  shift 2 2>/dev/null || { echo "오류: --profile 값이 필요합니다 (safety | backlog | personal)" >&2; exit 2; }
+fi
+if [ "$#" -gt 0 ]; then
+  echo "알 수 없는 옵션: '$1' (사용법: agile-hooks-install --help)" >&2
+  exit 2
 fi
 case "$PROFILE" in  # ---- 4
   safety|backlog|personal) ;;
