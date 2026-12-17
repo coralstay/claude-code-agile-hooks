@@ -268,7 +268,7 @@ def _emit_doctor_pipe(checks, output_format):
     if output_format == "ndjson":
         for item in items:
             record = {"schema_version": 1, "tool": "agile-hooks-install", "command": "doctor", "verdict": verdict, **item}
-            print(json.dumps(record, ensure_ascii=False))
+            print(json.dumps(record, ensure_ascii=False), flush=True)
         return
     payload = {
         "schema_version": 1,

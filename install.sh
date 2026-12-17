@@ -24,30 +24,39 @@ set -euo pipefail  # ---- 1
 
 readonly CLI_VERSION="1.0.0"
 
-if [ "${1:-}" = "-V" ] || [ "${1:-}" = "--version" ]; then
-  printf '%s\n' "agile-hooks-install ${CLI_VERSION}"
-  exit 0
-fi
-
-if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] || [ "${1:-}" = "help" ]; then
+show_usage() {
   cat <<'EOF'
-사용법 (Usage): agile-hooks-install [-h|--help] [-V|--version] [--doctor [--format text|json|ndjson] [--json]] [--profile safety|backlog|personal]
+agile-hooks-install — 애자일·TDD·계획 승인 런타임 훅 설치 및 상태 점검기
 
-설치 동작:
-  1. 훅 스크립트(hooks/*.py), 워크플로 안내문(hooks/workflow_guide.md), work_order.py를
-     ~/.claude/hooks/claude-code-agile-hooks/ 에 복사
-     (안내문은 session_start 훅이 세션마다 Claude에게 보여 줌)
-  2. settings.hooks.json을 ~/.claude/settings.json에 병합 (기존 다른 훅 보존)
+Usage:
+  agile-hooks-install [--profile safety|backlog|personal]
+  agile-hooks-install --doctor [--format text|json|ndjson] [--json]
 
-~/.claude/CLAUDE.md는 건드리지 않음 (옛 안내문 마커 블록이 남아 있으면 지우라고 안내만 함)
+Examples:
+  agile-hooks-install --doctor --json
+  agile-hooks-install --doctor --format ndjson | jq .
 
---doctor: 설치하지 않고 설치 상태만 점검한다(scripts/doctor.py, 읽기 전용, FAIL 이면 종료 코드 1). --format json|ndjson 또는 --json 지원
---profile: 등록할 훅 묶음(profiles.tsv, 누적). safety(범용 안전) < backlog(+카드 워크플로, 기본) < personal(+관측 · 기록 · 개인 훅)
-           다른 프로필로 다시 설치하면 이 저장소 훅 중 프로필 밖 등록은 빼고, 다른 도구의 훅은 그대로 둔다
--V, --version: 버전 정보 출력
+Options:
+  -h, --help                 이 도움말을 출력하고 종료
+  -V, --version              도구 이름과 버전(SemVer)을 한 줄로 출력
+  --doctor                   설치하지 않고 설치 상태만 읽기 전용 점검(scripts/doctor.py)
+  --format text|json|ndjson  --doctor 출력 형식 지정 (기본값: text)
+  --json                     RFC 8259 JSON 파이프 봉투 출력 (--format json 단축)
+  --profile PROFILE          등록할 훅 묶음 (safety | backlog[기본] | personal)
+
+Notes:
+  hooks/*.py, workflow_guide.md, work_order.py를 ~/.claude/hooks/claude-code-agile-hooks/에 복사하고
+  settings.hooks.json을 ~/.claude/settings.json에 병합합니다(~/.claude/CLAUDE.md는 수정하지 않음).
+
+Exit Codes:
+  0    설치 성공 또는 --doctor 점검 통과
+  1    점검 실패(FAIL) 또는 실행 오류
+  2    알 수 없는 옵션 또는 잘못된 프로필 인자
+
+Environment:
+  NO_COLOR   비어 있지 않은 값 설정 시 ANSI 제어문자 출력 금지
 EOF
-  exit 0
-fi
+}
 
 _SRC="${BASH_SOURCE[0]}"
 while [ -h "$_SRC" ]; do  # ---- 2
@@ -56,18 +65,69 @@ while [ -h "$_SRC" ]; do  # ---- 2
   [[ $_SRC != /* ]] && _SRC="$_DIR/$_SRC"
 done
 REPO_DIR="$(cd -P "$(dirname "$_SRC")" && pwd)"
-if [ "${1:-}" = "--doctor" ]; then
-  shift
-  command -v python3 >/dev/null 2>&1 || { echo "python3가 필요합니다" >&2; exit 1; }
-  exec python3 "$REPO_DIR/scripts/doctor.py" "$@"  # ---- 3
-fi
+
+DOCTOR_MODE=0
+DOCTOR_ARGS=()
 PROFILE="backlog"
-if [ "${1:-}" = "--profile" ]; then
-  PROFILE="${2:-}"
-  shift 2 2>/dev/null || { echo "오류: --profile 값이 필요합니다 (safety | backlog | personal)" >&2; exit 2; }
+END_OF_OPTS=0
+while [ "$#" -gt 0 ]; do
+  arg="$1"
+  shift
+  if [ "$END_OF_OPTS" -eq 1 ]; then
+    echo "알 수 없는 옵션: '$arg' (사용법: agile-hooks-install --help)" >&2
+    exit 2
+  fi
+  case "$arg" in
+    --) END_OF_OPTS=1 ;;
+    -V|--version)
+      printf '%s\n' "agile-hooks-install ${CLI_VERSION}"
+      exit 0
+      ;;
+    -h|--help|help)
+      show_usage
+      exit 0
+      ;;
+    --doctor)
+      DOCTOR_MODE=1
+      ;;
+    --json)
+      DOCTOR_ARGS+=("--json")
+      ;;
+    --format)
+      if [ "$#" -eq 0 ]; then
+        echo "오류: --format 값이 필요합니다 (text | json | ndjson)" >&2
+        exit 2
+      fi
+      DOCTOR_ARGS+=("--format" "$1")
+      shift
+      ;;
+    --format=*)
+      DOCTOR_ARGS+=("$arg")
+      ;;
+    --profile)
+      if [ "$#" -eq 0 ]; then
+        echo "오류: --profile 값이 필요합니다 (safety | backlog | personal)" >&2
+        exit 2
+      fi
+      PROFILE="$1"
+      shift
+      ;;
+    --profile=*)
+      PROFILE="${arg#--profile=}"
+      ;;
+    *)
+      echo "알 수 없는 옵션: '$arg' (사용법: agile-hooks-install --help)" >&2
+      exit 2
+      ;;
+  esac
+done
+
+if [ "$DOCTOR_MODE" -eq 1 ]; then
+  command -v python3 >/dev/null 2>&1 || { echo "python3가 필요합니다" >&2; exit 1; }
+  exec python3 "$REPO_DIR/scripts/doctor.py" "${DOCTOR_ARGS[@]}"  # ---- 3
 fi
-if [ "$#" -gt 0 ]; then
-  echo "알 수 없는 옵션: '$1' (사용법: agile-hooks-install --help)" >&2
+if [ "${#DOCTOR_ARGS[@]}" -gt 0 ]; then
+  echo "오류: --json/--format 옵션은 --doctor 모드에서만 지원합니다 (사용법: agile-hooks-install --help)" >&2
   exit 2
 fi
 case "$PROFILE" in  # ---- 4
