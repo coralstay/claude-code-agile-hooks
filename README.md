@@ -215,6 +215,9 @@ cd claude-code-agile-hooks && ./install.sh
 디렉토리와 `~/.claude/CLAUDE.md`의 옛 `CLAUDE-RAILS` 마커 블록은 설치 스크립트가 안내만 하고
 건드리지 않으니, 새 설치본이 동작하는 것을 확인하신 뒤 직접 지워 주세요.
 
+설치가 끝났으면 [튜토리얼](docs/tutorial.md)로 버려도 되는 연습 저장소에서 카드 한 장을 착수부터 push까지 진행해
+보세요. 훅이 일부러 세 번 막도록 해 두었고, 막힘 메시지를 읽고 푸는 법을 적어 두었습니다.
+
 ### 워크플로 안내문은 훅과 함께 설치됩니다
 
 Claude에게 주는 짧은 워크플로 안내문은 [`hooks/workflow_guide.md`](hooks/workflow_guide.md)입니다.
