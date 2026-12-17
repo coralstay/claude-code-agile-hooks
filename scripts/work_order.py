@@ -50,10 +50,15 @@ parse_frontmatter/parse_task/natural_key/read_tasks/incomplete_tasks/
 input_hash are copied verbatim into hooks/require_work_order.py and
 registered in dedup_drift_guard.REGISTRY (decision-2, decision-3)."""
 
+import argparse
 import hashlib
+import json
 import os
 import re
+import signal
 import sys
+
+CLI_VERSION = "1.0.0"
 
 TASKS_DIR = os.path.join("backlog", "tasks")
 WORK_ORDER = os.path.join("backlog", "work-order.md")
@@ -233,29 +238,118 @@ def render(incomplete, all_ids):
     return "\n".join(lines) + "\n"
 
 
+def _build_parser():
+    parser_kwargs = {"color": False} if sys.version_info >= (3, 14) else {}
+    parser = argparse.ArgumentParser(
+        prog="work-order",
+        description="backlog/tasks/*.md의 의존 관계를 위상 정렬(Kahn)하여 backlog/work-order.md를 생성합니다.",
+        **parser_kwargs,
+    )
+    parser.add_argument("project_dir", nargs="?", default=None, help="대상 프로젝트 디렉터리(생략 시 현재 디렉터리)")
+    parser.add_argument("--dry-run", action="store_true", help="backlog/work-order.md를 쓰지 않고 계산 결과만 출력")
+    parser.add_argument("--format", choices=("text", "json", "ndjson"), default="text", dest="output_format")
+    parser.add_argument("--json", dest="json_output", action="store_true", help="RFC 8259 JSON 파이프 봉투 출력")
+    parser.add_argument("-V", "--version", action="version", version=f"%(prog)s {CLI_VERSION}")
+    return parser
+
+
+def _emit_pipe_output(cwd, path, incomplete, all_ids, output_format, dry_run):
+    levels = compute_levels(incomplete)
+    order_hash = input_hash(incomplete)
+    absent = sorted(
+        {dep for task in incomplete.values() for dep in task["deps"] if dep not in all_ids},
+        key=natural_key,
+    )
+    items = [
+        {
+            "level": level_index,
+            "id": task_id,
+            "title": incomplete[task_id]["title"],
+            "status": incomplete[task_id]["status"],
+            "deps": list(incomplete[task_id]["deps"]),
+            "path": path,
+            "project_dir": cwd,
+        }
+        for level_index, level_tasks in enumerate(levels, 1)
+        for task_id in level_tasks
+    ]
+    if output_format == "ndjson":
+        for item in items:
+            record = {"schema_version": 1, "tool": "work-order", "command": "work-order", "verdict": "PASS", **item}
+            print(json.dumps(record, ensure_ascii=False))
+        return
+    payload = {
+        "schema_version": 1,
+        "tool": "work-order",
+        "command": "work-order",
+        "verdict": "PASS",
+        "summary": {
+            "levels": len(levels),
+            "tasks": len(items),
+            "absent_deps": absent,
+            "hash": order_hash,
+            "dry_run": dry_run,
+            "project_dir": cwd,
+            "output_path": path,
+        },
+        "items": items,
+    }
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
+
+
+def _emit_error(message, output_format, summary_extra):
+    if output_format == "json":
+        payload = {
+            "schema_version": 1,
+            "tool": "work-order",
+            "command": "work-order",
+            "verdict": "FAIL",
+            "summary": {"error": message, **summary_extra},
+            "items": [],
+        }
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return
+    print(message, file=sys.stderr)
+
+
+def _render_output_stream(cwd, path, incomplete, all_ids, text, output_format, dry_run):
+    if output_format in ("json", "ndjson"):
+        _emit_pipe_output(cwd, path, incomplete, all_ids, output_format, dry_run)
+        return
+    if dry_run:
+        sys.stdout.write(text)
+        return
+    print(f"작성: {path}")
+
+
 def main(argv):
-    if argv and argv[0] in ("-h", "--help", "help"):
-        print("사용법 (Usage): work-order [project_dir]")
-        print("  backlog/tasks/*.md의 의존 관계를 위상 정렬(Kahn)하여 backlog/work-order.md를 생성합니다.")
-        print("  project_dir 생략 시 현재 디렉터리($PWD)를 대상으로 합니다.")
-        return 0
-    if len(argv) > 1:
-        print("usage: work_order.py [project_dir]", file=sys.stderr)
-        return 2
-    cwd = argv[0] if argv else os.getcwd()
+    if hasattr(signal, "SIGPIPE"):
+        signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    effective_argv = ["--help"] if (argv and argv[0] == "help") else argv
+    try:
+        parsed = _build_parser().parse_args(effective_argv)
+    except SystemExit as exc:
+        return exc.code if isinstance(exc.code, int) else 2
+    output_format = "json" if parsed.json_output else parsed.output_format
+    cwd = parsed.project_dir if parsed.project_dir is not None else os.getcwd()
     if not os.path.isfile(os.path.join(cwd, "backlog", "config.yml")):  # ---- 9
-        print(f"backlog.md 프로젝트가 아닙니다 (backlog/config.yml 없음): {cwd}", file=sys.stderr)
+        _emit_error(f"backlog.md 프로젝트가 아닙니다 (backlog/config.yml 없음): {cwd}", output_format, {"project_dir": cwd})
         return 1
     tasks = read_tasks(cwd)
-    try:
-        text = render(incomplete_tasks(tasks), set(tasks))  # ---- 10
-    except CycleError as exc:
-        print(f"순환 의존이 있어 작업 순서를 만들 수 없습니다: {exc}", file=sys.stderr)
-        return 1
+    incomplete = incomplete_tasks(tasks)
     path = os.path.join(cwd, WORK_ORDER)
-    with open(path, "w", encoding="utf-8") as f:  # ---- 11
-        f.write(text)
-    print(f"작성: {path}")
+    try:
+        text = render(incomplete, set(tasks))  # ---- 10
+    except CycleError as exc:
+        _emit_error(f"순환 의존이 있어 작업 순서를 만들 수 없습니다: {exc}", output_format, {"cycle": list(exc.cycle)})
+        return 1
+    if not parsed.dry_run:
+        with open(path, "w", encoding="utf-8") as f:  # ---- 11
+            f.write(text)
+    try:
+        _render_output_stream(cwd, path, incomplete, set(tasks), text, output_format, parsed.dry_run)
+    except BrokenPipeError:
+        return 141
     return 0
 
 

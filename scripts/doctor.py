@@ -20,14 +20,18 @@
 
 Usage: scripts/doctor.py            (or ./install.sh --doctor)
 """
+import argparse
 import hashlib
 import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 from dataclasses import dataclass
+
+CLI_VERSION = "1.0.0"
 
 import merge_settings
 
@@ -239,17 +243,72 @@ def check_project(cwd):
     return [Check("project config", "OK", path)]
 
 
+def _build_doctor_parser():
+    parser_kwargs = {"color": False} if sys.version_info >= (3, 14) else {}
+    parser = argparse.ArgumentParser(
+        prog="agile-hooks-install --doctor",
+        description="claude-code-agile-hooks 설치 상태를 읽기 전용으로 점검합니다.",
+        **parser_kwargs,
+    )
+    parser.add_argument("--format", choices=("text", "json", "ndjson"), default="text", dest="output_format")
+    parser.add_argument("--json", dest="json_output", action="store_true", help="RFC 8259 JSON 파이프 봉투 출력")
+    parser.add_argument("-V", "--version", action="version", version=f"agile-hooks-install {CLI_VERSION}")
+    return parser
+
+
+def _emit_doctor_pipe(checks, output_format):
+    fail_count = sum(1 for c in checks if c.level == "FAIL")
+    warn_count = sum(1 for c in checks if c.level == "WARN")
+    ok_count = sum(1 for c in checks if c.level == "OK")
+    verdict = "FAIL" if fail_count else ("WARN" if warn_count else "PASS")
+    items = [
+        {"name": c.name, "level": c.level, "message": c.message, "fix": c.fix}
+        for c in checks
+    ]
+    if output_format == "ndjson":
+        for item in items:
+            record = {"schema_version": 1, "tool": "agile-hooks-install", "command": "doctor", "verdict": verdict, **item}
+            print(json.dumps(record, ensure_ascii=False))
+        return
+    payload = {
+        "schema_version": 1,
+        "tool": "agile-hooks-install",
+        "command": "doctor",
+        "verdict": verdict,
+        "summary": {"total": len(checks), "ok": ok_count, "warn": warn_count, "fail": fail_count},
+        "items": items,
+    }
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
+
+
+def _emit_doctor_text(checks):
+    for c in checks:
+        print(f"[{c.level:4}] {c.name} — {c.message}")
+        if c.fix and c.level != "OK":
+            print(f"       → {c.fix}")
+
+
 def main(argv=None, *, repo=None, home=None, cwd=None, which=shutil.which,
          python_version=default_python_version, git_config=default_git_config):
+    if hasattr(signal, "SIGPIPE"):
+        signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    try:
+        parsed = _build_doctor_parser().parse_args([] if argv is None else list(argv))
+    except SystemExit as exc:
+        return exc.code if isinstance(exc.code, int) else 2
+    output_format = "json" if parsed.json_output else parsed.output_format
     repo = repo or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     home = home or os.path.expanduser("~")
     cwd = cwd or os.getcwd()
     checks = [*check_tools(which, python_version), *check_install(repo, home),
               *check_signing(home, git_config), *check_project(cwd)]
-    for c in checks:
-        print(f"[{c.level:4}] {c.name} — {c.message}")
-        if c.fix and c.level != "OK":
-            print(f"       → {c.fix}")
+    try:
+        if output_format in ("json", "ndjson"):
+            _emit_doctor_pipe(checks, output_format)
+        else:
+            _emit_doctor_text(checks)
+    except BrokenPipeError:
+        return 141
     return 1 if any(c.level == "FAIL" for c in checks) else 0  # ---- 4
 
 
