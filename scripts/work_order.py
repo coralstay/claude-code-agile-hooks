@@ -242,13 +242,28 @@ def _build_parser():
     parser_kwargs = {"color": False} if sys.version_info >= (3, 14) else {}
     parser = argparse.ArgumentParser(
         prog="work-order",
-        description="backlog/tasks/*.md의 의존 관계를 위상 정렬(Kahn)하여 backlog/work-order.md를 생성합니다.",
+        description=(
+            "work-order — backlog/tasks/*.md 의존 그래프를 위상 정렬(Kahn)해 backlog/work-order.md를 생성합니다.\n\n"
+            "Examples:\n"
+            "  work-order --dry-run --json .\n"
+            "  work-order --dry-run --json . | agent-orchestrator plan --from-stdin --json"
+        ),
+        epilog=(
+            "Exit Codes:\n"
+            "  0    정상 완료 또는 계산 성공\n"
+            "  1    backlog.md 프로젝트 아님 또는 순환 의존 검출\n"
+            "  2    알 수 없는 옵션 또는 인자 오류\n"
+            "  141  하류 파이프 조기 종료(SIGPIPE)\n\n"
+            "Environment:\n"
+            "  NO_COLOR   비어 있지 않은 값 설정 시 ANSI 제어문자 출력 금지"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
         **parser_kwargs,
     )
     parser.add_argument("project_dir", nargs="?", default=None, help="대상 프로젝트 디렉터리(생략 시 현재 디렉터리)")
     parser.add_argument("--dry-run", action="store_true", help="backlog/work-order.md를 쓰지 않고 계산 결과만 출력")
-    parser.add_argument("--format", choices=("text", "json", "ndjson"), default="text", dest="output_format")
-    parser.add_argument("--json", dest="json_output", action="store_true", help="RFC 8259 JSON 파이프 봉투 출력")
+    parser.add_argument("--format", choices=("text", "json", "ndjson"), default="text", dest="output_format", help="출력 형식 (text | json | ndjson)")
+    parser.add_argument("--json", dest="json_output", action="store_true", help="RFC 8259 JSON 파이프 봉투 출력(--format json 단축)")
     parser.add_argument("-V", "--version", action="version", version=f"%(prog)s {CLI_VERSION}")
     return parser
 
