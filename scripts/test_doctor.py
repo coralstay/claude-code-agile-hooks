@@ -275,3 +275,85 @@ def test_files_changed_only_is_warn_and_missing_only_is_fail(tmp_path):
     install_copy(str(missing), skip=("auto_stage.py",))
     files = {c.name: c for c in dr.check_install(REPO, str(missing))}["files"]
     assert files.level == "FAIL" and "저장소와 다름" not in files.message
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        [],
+        {"hooks": []},
+        {"hooks": {"PreToolUse": "not-a-list"}},
+        {"hooks": {"PreToolUse": ["not-a-dict"]}},
+        {"hooks": {"PreToolUse": [{"hooks": "not-a-list"}]}},
+        {"hooks": {"PreToolUse": [{"hooks": ["not-a-dict"]}]}},
+    ],
+)
+def test_check_install_rejects_malformed_settings_shapes(tmp_path, payload):
+    install_copy(str(tmp_path))
+    settings_path = tmp_path / ".claude" / "settings.json"
+    settings_path.write_text(json.dumps(payload), encoding="utf-8")
+    checks = {c.name: c for c in dr.check_install(REPO, str(tmp_path))}
+    assert checks["settings.json"].level == "FAIL"
+
+
+def test_check_signing_handles_unreadable_human_signers(tmp_path):
+    target = tmp_path / ".claude" / "hooks" / "claude-code-agile-hooks"
+    target.mkdir(parents=True)
+    (target / "human-signers").write_bytes(b"\xff\xfe\x80")
+    checks = {c.name: c for c in dr.check_signing(str(tmp_path), git_config({}))}
+    assert checks["human-signers"].level == "FAIL"
+
+
+def test_doctor_pipe_formats_flags_and_broken_pipe(tmp_path, capsys, monkeypatch):
+    saved_sigpipe = dr.signal.getsignal(dr.signal.SIGPIPE) if hasattr(dr.signal, "SIGPIPE") else None
+    try:
+        _run_doctor_pipe_assertions(tmp_path, capsys, monkeypatch)
+    finally:
+        if saved_sigpipe is not None and hasattr(dr.signal, "SIGPIPE"):
+            dr.signal.signal(dr.signal.SIGPIPE, saved_sigpipe)
+
+
+def _run_doctor_pipe_assertions(tmp_path, capsys, monkeypatch):
+    install_copy(str(tmp_path))
+    assert dr.main(["--version"]) == 0
+    assert "agile-hooks-install" in capsys.readouterr().out
+    assert dr.main(["--unknown-flag"]) == 2
+    capsys.readouterr()
+
+    class _BadExitParser:
+        def parse_args(self, _argv):
+            raise SystemExit("bad")
+
+    monkeypatch.setattr(dr, "_build_doctor_parser", lambda: _BadExitParser())
+    monkeypatch.delattr(dr.signal, "SIGPIPE", raising=False)
+    assert dr.main([]) == 2
+    monkeypatch.undo()
+
+    rc_json = dr.main(
+        ["--json"],
+        repo=REPO,
+        home=str(tmp_path),
+        cwd=str(tmp_path),
+        which=lambda _n: "/usr/bin/x",
+        python_version=lambda: (3, 12, 0),
+        git_config=git_config({}),
+    )
+    assert rc_json == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert (payload["schema_version"], payload["command"], payload["verdict"]) == (1, "doctor", "WARN")
+
+    rc_ndjson = dr.main(
+        ["--format", "ndjson"],
+        repo=REPO,
+        home=str(tmp_path),
+        cwd=str(tmp_path),
+        which=lambda _n: "/usr/bin/x",
+        python_version=lambda: (3, 12, 0),
+        git_config=git_config({}),
+    )
+    assert rc_ndjson == 0
+    ndjson_lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+    assert ndjson_lines and all(r["command"] == "doctor" for r in ndjson_lines)
+
+    monkeypatch.setattr(dr, "_emit_doctor_pipe", lambda _c, _f: (_ for _ in ()).throw(BrokenPipeError()))
+    assert dr.main(["--json"], repo=REPO, home=str(tmp_path), cwd=str(tmp_path), which=lambda _n: "/usr/bin/x", python_version=lambda: (3, 12, 0), git_config=git_config({})) == 141

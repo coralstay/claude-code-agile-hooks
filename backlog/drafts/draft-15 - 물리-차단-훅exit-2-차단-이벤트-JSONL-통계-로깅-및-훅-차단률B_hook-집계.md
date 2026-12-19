@@ -17,7 +17,7 @@ dependencies: []
 ## 배경 (Why · 2026-12-11 실측 사각지대)
 로컬 `~/.claude/hooks-logs/` 전수 집계 결과 `nerf-receipts.jsonl`(32,128건 · 도구 실패율 E_tool=2.28%)과 `pipeline/*.json`(25세션 · 계획 선행 위반률 V_plan=35.0% · 초안 승격률 P_draft=72.2%)은 실측되지만, `require_active_task.py` · `pre_commit_check.py` · `require_draft_first.py` · `protect_tests.py` · `config_guard.py` · `block_stop_if_dirty.py` 등 `sys.exit(2)` 물리 차단 훅 대부분이 차단 횟수와 사유를 파일로 남기지 않는다(`config_watch.py` 예외).
 
-그 결과 '훅을 겹겹이 거는 게 나은지, 프롬프트 단독 제어가 나은지' 및 '어느 훅이 과도한 마찰을 유발하는지'를 판별할 핵심 지표인 **훅 물리 차단률** `B_hook = N_exit2 / (N_PreToolUse + N_Stop) * 100%` 가 현재 측정 불가 상태다(근거: `github-gardenning/PROJECT_LIMITS_AND_IDEAS.md` §0.3 기둥 B · `Aliabadi 2026 arXiv:2610.32578`).
+그 결과 '훅을 겹겹이 거는 게 나은지, 프롬프트 단독 제어가 나은지' 및 '어느 훅이 과도한 마찰을 유발하는지'를 판별하기 위해 워크스페이스 내부에서 자체 정의한 지표인 **훅 물리 차단률** `B_hook = N_exit2 / (N_PreToolUse + N_Stop) * 100%` (`github-gardenning/PROJECT_LIMITS_AND_IDEAS.md` §0.3 기둥 B)가 현재 측정 불가 상태다 *(결정론적 가드레일 유지 및 비대화 시 주기적 가지치기 필요성의 참고 배경: Aliabadi 2026 `arXiv:2610.32578` — 단, 6주·단일 저장소 `N=1` 사례 연구이며 `B_hook` 수식 자체는 본 워크스페이스 정의 지표다)*.
 
 ## 제안 동작 (How)
 - **단독 실행 불변식 유지(내부 import 0건)**: 각 `sys.exit(2)` 차단 훅이 종료 직전 `~/.claude/hooks-logs/hook-blocks.jsonl`(환경변수 `CC_HOOK_BLOCKS_LOG` 오버라이드 가능)에 JSON 1줄을 append한다.

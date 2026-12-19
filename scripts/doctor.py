@@ -140,9 +140,14 @@ def check_install(repo, home):
         checks.append(Check("files", "OK", "설치본이 저장소와 같습니다"))
     try:
         with open(settings_path, encoding="utf-8") as f:
-            installed = json.load(f).get("hooks", {})
+            raw_settings = json.load(f)
     except (OSError, ValueError) as e:  # ---- 2
         return checks + [Check("settings.json", "FAIL", f"읽을 수 없습니다: {e}", INSTALL_FIX)]
+    if not isinstance(raw_settings, dict):
+        return checks + [Check("settings.json", "FAIL", "최상위 JSON 객체가 아닙니다", INSTALL_FIX)]
+    installed = raw_settings.get("hooks", {})
+    if not isinstance(installed, dict):
+        return checks + [Check("settings.json", "FAIL", "hooks 필드가 JSON 객체가 아닙니다", INSTALL_FIX)]
     with open(os.path.join(repo, "settings.hooks.json"), encoding="utf-8") as f:
         every = json.load(f)["hooks"]
     profile, recorded = installed_profile(home)
@@ -151,8 +156,20 @@ def check_install(repo, home):
                             INSTALL_FIX + " --profile <safety|backlog|personal>"))
     table = merge_settings.load_profiles(os.path.join(repo, "profiles.tsv"))
     wanted = merge_settings.filter_hooks(every, table, profile)
-    have = {(event, g.get("matcher"), merge_settings._canonical(h.get("command"), home))
-            for event, groups in installed.items() for g in groups for h in g.get("hooks", [])}
+    have = set()
+    for event, groups in installed.items():
+        if not isinstance(groups, list):
+            return checks + [Check("settings.json", "FAIL", f"hooks.{event} 항목이 리스트가 아닙니다", INSTALL_FIX)]
+        for g in groups:
+            if not isinstance(g, dict):
+                return checks + [Check("settings.json", "FAIL", f"hooks.{event} 그룹이 객체가 아닙니다", INSTALL_FIX)]
+            hook_entries = g.get("hooks", [])
+            if not isinstance(hook_entries, list):
+                return checks + [Check("settings.json", "FAIL", f"hooks.{event} 내부 hooks가 리스트가 아닙니다", INSTALL_FIX)]
+            for h in hook_entries:
+                if not isinstance(h, dict):
+                    return checks + [Check("settings.json", "FAIL", f"hooks.{event} 훅 항목이 객체가 아닙니다", INSTALL_FIX)]
+                have.add((event, g.get("matcher"), merge_settings._canonical(h.get("command"), home)))
     want = {(event, g.get("matcher"), merge_settings._canonical(h["command"], home))
             for event, groups in wanted.items() for g in groups for h in g["hooks"]}
     label = lambda k: f"{k[0]}:{k[1] or '*'}:{os.path.basename(k[2])}"  # noqa: E731
@@ -193,8 +210,12 @@ def check_signing(home, git_config=default_git_config):
         checks.append(Check("human-signers", "WARN", "사람 키 지문 목록이 없습니다 — Plan-Approved 게이트가 모두 막힙니다",
                             SIGNING_FIX + f"  → {signers}"))
         return checks
-    with open(signers, encoding="utf-8") as f:
-        lines = [l.strip() for l in f if l.strip() and not l.lstrip().startswith("#")]
+    try:
+        with open(signers, encoding="utf-8") as f:
+            lines = [l.strip() for l in f if l.strip() and not l.lstrip().startswith("#")]
+    except (OSError, UnicodeDecodeError) as e:
+        checks.append(Check("human-signers", "FAIL", f"읽을 수 없습니다: {e}", SIGNING_FIX))
+        return checks
     bad = [l for l in lines if not FINGERPRINT_RE.match(l)]
     if bad or not lines:
         checks.append(Check("human-signers", "WARN", "지문 형식이 아니거나 비어 있습니다: " + (", ".join(bad) or "(빈 목록)"),
@@ -268,7 +289,7 @@ def _emit_doctor_pipe(checks, output_format):
     if output_format == "ndjson":
         for item in items:
             record = {"schema_version": 1, "tool": "agile-hooks-install", "command": "doctor", "verdict": verdict, **item}
-            print(json.dumps(record, ensure_ascii=False))
+            print(json.dumps(record, ensure_ascii=False), flush=True)
         return
     payload = {
         "schema_version": 1,

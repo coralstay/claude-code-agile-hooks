@@ -1,10 +1,10 @@
 ---
 id: TASK-84
 title: '처음 쓰는 사용자 D: 튜토리얼 샌드박스(make_tutorial_sandbox.py) + docs/tutorial.md'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-11T13:15:00Z'
-updated_date: '2026-12-11T13:32:00Z'
+updated_date: '2026-12-11T14:10:00Z'
 labels:
   - onboarding
   - docs
@@ -67,3 +67,12 @@ documentation:
 2. AC #2 · #3 테스트(문서 순서 · 막힘 3장면 · 메시지 대조 · README 링크) → docs/tutorial.md · README.
 3. coverage · lint → 유저가 튜토리얼 따라가기 → Done → PR.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+- `2026-12-17` 자동 검증 실측:
+  - `pytest -q scripts/test_make_tutorial_sandbox.py`: `10 passed` (`env` 격리 `HOME`에서 `.tool-versions` · `ASDF_DATA_DIR` · `UV_CACHE_DIR` · `UV_OFFLINE=1` 보존으로 `uvx --with pytest` 오프라인 통과 확인)
+  - `source-header lint --strict scripts/make_tutorial_sandbox.py scripts/test_make_tutorial_sandbox.py`: `exit 0` (`make_tutorial_sandbox.py` `---- 1..4` 번호 순서 교정 완료)
+  - 참고: `DoD #2` 수동 튜토리얼 따라가기는 사용자 확인 대기(`status: In Progress` 유지).
+<!-- SECTION:NOTES:END -->

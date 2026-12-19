@@ -1,1 +1,23 @@
-{"include": ["**"], "exclude": ["**/README.md", "**/CHANGELOG.md", "backlog/**", ".opensource/**", "contents/**", "content_data/**", "**/node_modules/**", "**/.venv/**", "**/venv/**", "**/__pycache__/**", "**/opensource/**"]}
+{
+  "include": [
+    "**"
+  ],
+  "exclude": [
+    "**/README.md",
+    "**/CHANGELOG.md",
+    "backlog/**",
+    ".opensource/**",
+    "contents/**",
+    "content_data/**",
+    "**/node_modules/**",
+    "**/.venv/**",
+    "**/venv/**",
+    "**/__pycache__/**",
+    "**/opensource/**",
+    "docs/docsync/facts.v1.json",
+    "docs/docsync/evidence.v1.json",
+    "docs/.legacy/**",
+    "**/.legacy/**",
+    "**/*.legacy"
+  ]
+}

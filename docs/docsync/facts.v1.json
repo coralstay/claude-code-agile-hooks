@@ -1,0 +1,11 @@
+{
+  "license": "AGPL-3.0-only",
+  "live_code": {
+    "python": {},
+    "workflow_pins": {}
+  },
+  "overall_status": "PASS",
+  "repository": "coralstay/claude-code-agile-hooks",
+  "schema_version": 1,
+  "snapshots": []
+}

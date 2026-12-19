@@ -29,8 +29,7 @@ decision-5(2026-09-19)는 "이후 모든 PR은 rebase merge로 병합한다"고 
 
 외부 근거: Linux 커널 메인테이너 문서는 "공개된 이력은 바꾸지 말 것", "reparenting은 그때의
 검증을 무효화한다", "커널 커뮤니티는 merge commit을 두려워하지 않는다"고 적는다. 서명은
-rebase로 부모가 바뀌면 깨진다. force-push 1.6억 건 규모의 provenance 연구(arXiv 2607.02774)는
-이력 재작성이 저자 귀속 분석을 무효화한다고 보고한다.
+rebase로 부모가 바뀌면 깨진다. World of Code 글로벌 미러에서 업스트림 원격 force-push 1.67억 건을 분류한 커밋 출처(provenance) 데이터셋 연구(Mockus, `arXiv:2607.02774`)는 공개 브랜치의 원격 force-push 재작성이 대규모 저장소 출처 추적에 미치는 규모를 보여준다 *(참고: 로컬 미공개 이력 정리 정책의 근거가 아니라 원격 공개 이력 재작성 위험 참고용)*.
 
 ## Decision
 

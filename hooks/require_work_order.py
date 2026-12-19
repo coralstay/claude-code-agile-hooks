@@ -271,11 +271,15 @@ def parse_task(text):
     deps = fm.get("dependencies") or []
     if isinstance(deps, str):
         deps = [deps]
+    raw_title = fm.get("title")
+    raw_status = fm.get("status")
+    title = raw_title if isinstance(raw_title, str) else (" ".join(str(x) for x in raw_title) if isinstance(raw_title, list) else str(raw_title or ""))
+    status = raw_status if isinstance(raw_status, str) else (" ".join(str(x) for x in raw_status) if isinstance(raw_status, list) else str(raw_status or ""))
     return {
         "id": task_id.upper(),
-        "title": fm.get("title") or "",
-        "status": fm.get("status") or "",
-        "deps": sorted({d.upper() for d in deps if d}),
+        "title": title,
+        "status": status,
+        "deps": sorted({str(d).upper() for d in deps if d}),
     }
 
 
@@ -295,8 +299,14 @@ def read_tasks(cwd):
     for name in names:
         if not name.endswith(".md"):
             continue
-        with open(os.path.join(tasks_dir, name), encoding="utf-8", errors="replace") as f:
-            task = parse_task(f.read())
+        file_path = os.path.join(tasks_dir, name)
+        if not os.path.isfile(file_path):
+            continue
+        try:
+            with open(file_path, encoding="utf-8", errors="replace") as f:
+                task = parse_task(f.read())
+        except OSError:
+            continue
         if task:
             tasks[task["id"]] = task
     return tasks

@@ -22,7 +22,7 @@ pre_merge_check.py는 fast-forward 전용 병합을 강제한다 — 주석 그�
 
 git-format의 전제는 "에이전트가 프로그래밍하고 git이 그 작업의 로그로 동작한다"다. rebase-merge가 실제로 기록을 거짓으로 만들고 있었다 — 실측: main의 커밋들이 Signed-off-by: <옛 계정명>를 달고 있는데 실제 committer는 coralstay(GitHub)다. post-commit이 로컬 커미터로 트레일러를 쓴 뒤 GitHub이 rebase로 커밋을 다시 만들어서다. %G?도 전부 N이다.
 
-외부 근거: Linux 커널 메인테이너 문서("공개된 이력은 바꾸지 말 것", "reparenting은 그때의 검증을 무효화한다", "커널 커뮤니티는 merge commit을 두려워하지 않는다"), 서명이 rebase로 깨진다는 사실, force-push 1.6억 건 규모의 provenance 연구(arXiv 2607.02774).
+외부 근거: Linux 커널 메인테이너 문서("공개된 이력은 바꾸지 말 것", "reparenting은 그때의 검증을 무효화한다", "커널 커뮤니티는 merge commit을 두려워하지 않는다"), 서명이 rebase로 깨진다는 사실, 그리고 공개 브랜치 원격 force-push 1.67억 건의 출처 데이터셋 규모 보고(Mockus, `arXiv:2607.02774`, 원격 공개 이력 재작성 범위 한정).
 
 ## 실제로 막고 있던 것
 

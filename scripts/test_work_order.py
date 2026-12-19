@@ -18,6 +18,7 @@ frontmatter, sorts them into levels (same level = parallel, levels =
 sequential) and writes backlog/work-order.md headed by the input hash.
 """
 
+import json
 import os
 import subprocess
 import sys
@@ -322,6 +323,84 @@ def test_main_help_prints_usage_and_returns_zero_task_71_1(flag, capsys):
     """TASK-71#1: -h · --help · help print the usage to stdout and exit 0."""
     assert wo.main([flag]) == 0
     captured = capsys.readouterr()
-    assert captured.out.startswith("사용법 (Usage): work-order [project_dir]\n")
+    assert captured.out.startswith("usage: work-order")
     assert "backlog/work-order.md" in captured.out
     assert captured.err == ""
+
+
+def test_read_tasks_skips_md_dir_and_unreadable_file(project, monkeypatch):
+    write_task(project, "TASK-1")
+    (project / "backlog" / "tasks" / "subdir.md").mkdir()
+    unreadable = project / "backlog" / "tasks" / "task-2 - unreadable.md"
+    unreadable.write_text("---\nid: TASK-2\n---\n")
+    real_open = open
+
+    def flaky_open(file_path, *args, **kwargs):
+        if str(file_path) == str(unreadable):
+            raise OSError("permission denied")
+        return real_open(file_path, *args, **kwargs)
+
+    monkeypatch.setattr("builtins.open", flaky_open)
+    assert list(wo.read_tasks(str(project)).keys()) == ["TASK-1"]
+    parsed = wo.parse_task("---\nid: TASK-3\ntitle:\n  - a\n  - b\nstatus: [To, Do]\n---\n")
+    assert parsed == {"id": "TASK-3", "title": "a b", "status": "To Do", "deps": []}
+
+
+def test_pipe_outputs_dry_run_errors_and_broken_pipe(project, tmp_path, capsys, monkeypatch):
+    write_task(project, "TASK-1", "First", deps=["TASK-99"])
+    assert wo.main(["--dry-run", str(project)]) == 0
+    assert "| 1 | TASK-1 | First |" in capsys.readouterr().out
+    assert not (project / "backlog" / "work-order.md").exists()
+
+    assert wo.main(["--dry-run", "--json", str(project)]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["verdict"] == "PASS" and payload["summary"]["absent_deps"] == ["TASK-99"]
+
+    assert wo.main(["--dry-run", "--format", "ndjson", str(project)]) == 0
+    records = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
+    assert len(records) == 1 and records[0]["id"] == "TASK-1"
+
+    non_backlog = tmp_path / "empty_dir"
+    non_backlog.mkdir()
+    assert wo.main(["--json", str(non_backlog)]) == 1
+    assert json.loads(capsys.readouterr().out)["verdict"] == "FAIL"
+    assert wo.main(["--format", "ndjson", str(non_backlog)]) == 1
+    err_cap = capsys.readouterr()
+    assert json.loads(err_cap.out.strip())["verdict"] == "FAIL" and err_cap.err
+
+    assert wo.main(["--version"]) == 0
+    assert "work-order" in capsys.readouterr().out
+
+    class _StrExitParser:
+        def parse_args(self, _argv):
+            raise SystemExit("string-exit")
+
+    monkeypatch.setattr(wo, "_build_parser", lambda: _StrExitParser())
+    assert wo.main([]) == 2
+    monkeypatch.undo()
+
+    class _BrokenStdout:
+        def flush(self):
+            raise BrokenPipeError()
+
+        def write(self, _data):
+            raise BrokenPipeError()
+
+    monkeypatch.setattr(wo.sys, "stdout", _BrokenStdout())
+    assert wo.main(["--help"]) == 141
+    assert wo._emit_error("boom", "json", {}) == 141
+    assert wo.main(["--dry-run", str(project)]) == 141
+    monkeypatch.undo()
+
+    # Exercise normal fd dup2 path in _silence_broken_pipe_stdout with a real temp fd
+    r_fd, w_fd = os.pipe()
+    try:
+        class _FakeStd:
+            def fileno(self):
+                return w_fd
+
+        monkeypatch.setattr(wo.sys, "stdout", _FakeStd())
+        wo._silence_broken_pipe_stdout()
+    finally:
+        os.close(r_fd)
+        os.close(w_fd)
