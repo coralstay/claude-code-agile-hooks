@@ -46,7 +46,7 @@ Options:
 
 Notes:
   hooks/*.py, workflow_guide.md, work_order.py를 ~/.claude/hooks/claude-code-agile-hooks/에 복사하고
-  settings.hooks.json을 ~/.claude/settings.json에 병합합니다(~/.claude/CLAUDE.md는 수정하지 않음).
+  settings.hooks.json을 ~/.claude/settings.json에 병합합니다(~/.claude/CLAUDE.md는 건드리지 않음).
 
 Exit Codes:
   0    설치 성공 또는 --doctor 점검 통과

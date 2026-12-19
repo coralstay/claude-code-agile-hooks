@@ -1,3 +1,20 @@
+---
+title: tutorial
+description: 처음 쓰는 사용자를 위한 agile-hooks 연습 저장소(샌드박스) 생성 및 3대 막힘 장면 따라 하기 튜토리얼
+authors: [coralstay]
+license: AGPL-3.0-only
+status: draft
+task: TASK-84
+created_date: '2026-12-11'
+updated_date: '2026-12-19'
+---
+<!--
+[왜] 실제 작업 저장소에서 훅이 막히는 장면을 처음 겪으면 당황할 수 있어, 버려도 되는 연습 저장소에서 3대 막힘(계획 서명·테스트 선행·Done 전 푸시)을 안전하게 체험하는 문서가 필요하다(TASK-84).
+[동작] scripts/make_tutorial_sandbox.py 실행부터 카드 조회, Plan-Approved 서명, task 브랜치 생성, 테스트 선행, 구현, Done 전환, push까지의 순서를 단계별 명령과 실제 훅 출력 인용으로 안내한다.
+[확인] scripts/test_make_tutorial_sandbox.py가 문서 절 순서, 실제 훅 출력 인용 일치(B3), README 링크를 자동 검증한다.
+[한계] Claude 세션을 자동 실행하지 않으며 사용자가 직접 터미널에서 따라 진행해야 한다.
+-->
+
 # 튜토리얼: 카드 한 장을 처음부터 끝까지
 
 버려도 되는 연습 저장소(샌드박스)에서 카드 한 장을 착수부터 push까지 진행해 봅니다. 중간에 훅이 **일부러 세 번

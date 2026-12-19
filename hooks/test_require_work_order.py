@@ -288,3 +288,22 @@ def test_passes_without_cwd_or_on_invalid_json_task_60_2(monkeypatch):
     with pytest.raises(SystemExit) as exc_info:
         rwo.main()
     assert exc_info.value.code == 0
+
+
+def test_read_tasks_skips_md_dirs_and_unreadable_files(project, monkeypatch):
+    write_task(project, "TASK-1")
+    (project / "backlog" / "tasks" / "subdir.md").mkdir()
+    unreadable = project / "backlog" / "tasks" / "task-2 - unreadable.md"
+    unreadable.write_text("---\nid: TASK-2\n---\n")
+    real_open = open
+
+    def flaky_open(file_path, *args, **kwargs):
+        if str(file_path) == str(unreadable):
+            raise OSError("permission denied")
+        return real_open(file_path, *args, **kwargs)
+
+    monkeypatch.setattr("builtins.open", flaky_open)
+    tasks = rwo.read_tasks(str(project))
+    assert list(tasks.keys()) == ["TASK-1"]
+    parsed = rwo.parse_task("---\nid: TASK-3\ntitle:\n  - a\n  - b\nstatus: [To, Do]\n---\n")
+    assert parsed == {"id": "TASK-3", "title": "a b", "status": "To Do", "deps": []}
