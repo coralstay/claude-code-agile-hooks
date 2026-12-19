@@ -1,5 +1,7 @@
 # claude-code-agile-hooks
 
+Claude Code 세션에 애자일 백로그 절차·테스트 커버리지·보안·푸시 잠금 게이트를 훅(코드)으로 강제하는 **`coralstay-software-factory` 규율 레이어 훅 모음 저장소**입니다.
+
 [![CI](https://github.com/coralstay/claude-code-agile-hooks/actions/workflows/ci.yml/badge.svg)](https://github.com/coralstay/claude-code-agile-hooks/actions/workflows/ci.yml)
 
 > 이전 이름은 `claude-rails`입니다. 이름 그대로, Claude Code 작업에 애자일(스크럼·칸반) 절차와
@@ -166,6 +168,19 @@ flowchart TB
 `settings.hooks.json`에 등록된 내용과 1:1로 대응시켜 드리기 위함입니다.
 
 ## 설치 방법을 안내해 드립니다
+
+### 저장소 구조
+
+```text
+claude-code-agile-hooks/
+├── hooks/                  # 생애주기별 Claude Code 훅 진입점
+├── scripts/                # work_order 파서 · 커버리지·품질·안전 게이트 검증 스크립트
+├── settings.hooks.json     # Claude Code 훅 바인딩 매니페스트
+├── profiles.tsv            # 저장소 프로필별 규칙 세트 정의
+├── install.sh              # 로컬 워크스페이스 훅 설치기
+├── design/ · docs/         # 설계 문서 및 docsync 사실 원장(docs/docsync/)
+└── pyproject.toml          # 테스트·린터 설정
+```
 
 필요한 도구입니다. 없으면 `./install.sh --doctor`가 무엇이 빠졌는지와 설치 명령을 알려 드립니다.
 
