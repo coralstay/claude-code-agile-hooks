@@ -305,6 +305,15 @@ def test_check_signing_handles_unreadable_human_signers(tmp_path):
 
 
 def test_doctor_pipe_formats_flags_and_broken_pipe(tmp_path, capsys, monkeypatch):
+    saved_sigpipe = dr.signal.getsignal(dr.signal.SIGPIPE) if hasattr(dr.signal, "SIGPIPE") else None
+    try:
+        _run_doctor_pipe_assertions(tmp_path, capsys, monkeypatch)
+    finally:
+        if saved_sigpipe is not None and hasattr(dr.signal, "SIGPIPE"):
+            dr.signal.signal(dr.signal.SIGPIPE, saved_sigpipe)
+
+
+def _run_doctor_pipe_assertions(tmp_path, capsys, monkeypatch):
     install_copy(str(tmp_path))
     assert dr.main(["--version"]) == 0
     assert "agile-hooks-install" in capsys.readouterr().out

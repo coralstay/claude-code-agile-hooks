@@ -489,7 +489,7 @@ def test_real_human_approval_passes_despite_fake_programs(
     but the hook's pinned real ssh-keygen still verifies it."""
     env.approve()
     pairs = [
-        ("gpg.ssh.program", write_fake(tmp_path / "reject", "exit 1\n")),
+        ("gpg.ssh.program", write_fake(tmp_path / "reject", "cat >/dev/null\nexit 1\n")),
         ("gpg.program", fakes["gpg"]),
         ("gpg.x509.program", fakes["gpg"]),
     ]
