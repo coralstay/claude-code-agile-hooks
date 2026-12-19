@@ -167,9 +167,7 @@ flowchart TB
 `instructions_audit.py`)에는 행마다 반복하여 표기해 드렸습니다. 실제
 `settings.hooks.json`에 등록된 내용과 1:1로 대응시켜 드리기 위함입니다.
 
-## 설치 방법을 안내해 드립니다
-
-### 저장소 구조
+## 저장소 구조
 
 ```text
 claude-code-agile-hooks/
@@ -181,6 +179,8 @@ claude-code-agile-hooks/
 ├── design/ · docs/         # 설계 문서 및 docsync 사실 원장(docs/docsync/)
 └── pyproject.toml          # 테스트·린터 설정
 ```
+
+## 설치 방법을 안내해 드립니다
 
 필요한 도구입니다. 없으면 `./install.sh --doctor`가 무엇이 빠졌는지와 설치 명령을 알려 드립니다.
 

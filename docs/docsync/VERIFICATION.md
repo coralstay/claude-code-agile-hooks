@@ -21,7 +21,7 @@ updated_date: '2026-12-19'
 | :--- | :--- |
 | **대상 저장소** | `coralstay/claude-code-agile-hooks` |
 | **종합 판정** | **`PASS`** (`0/0` 스냅샷 통과) |
-| **단일 사실 원장 (`facts.v1.json`)** | `docs/docsync/facts.v1.json` (`SHA-256` `8fc00d9019211569...`) |
+| **단일 사실 원장 (`facts.v1.json`)** | `docs/docsync/facts.v1.json` (`SHA-256` `891fb31ebb0ab456...`) |
 | **증거 매니페스트 (`evidence.v1.json`)** | `docs/docsync/evidence.v1.json` |
 | **구 포맷 아카이브 (`.legacy`)** | `docs/.legacy` |
 
@@ -31,8 +31,7 @@ updated_date: '2026-12-19'
 
 ## 3. 기계 실측 스냅샷 (`snapshot_report` · 원시 파일 재파싱 봉인)
 
-| 검증 항목 | 판정 | 출처 | 기계 추출 수치 | 원시 경로 | `SHA-256` |
-| :--- | :---: | :---: | :--- | :--- | :--- |
+- *(원시 스냅샷 수집기 없음 — 실시간 코드·매니페스트 검증 모드)*
 
 ## 4. 재현 및 무결성 검증 명령
 

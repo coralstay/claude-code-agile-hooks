@@ -15,7 +15,9 @@
     "check_format_spec": true
   },
   "live_code": {
-    "pyproject_path": "pyproject.toml",
-    "workflow_dir": ".github/workflows"
+    "workflow_dir": ".github/workflows",
+    "pyproject_files": [
+      "pyproject.toml"
+    ]
   }
 }
