@@ -32,8 +32,112 @@ HOOKS = os.path.join(REPO, "hooks")
 TUTORIAL = os.path.join(REPO, "docs", "tutorial.md")
 FAKE_FINGERPRINT = "SHA256:" + "A" * 43
 
-pytestmark = pytest.mark.skipif(not (shutil.which("backlog") and shutil.which("uvx")),
-                                reason="backlog CLI · uvx 필요")
+FAKE_BACKLOG_SCRIPT = """#!{python}
+import json, os, sys
+
+cwd = os.getcwd()
+state_path = os.path.join(cwd, "backlog", ".fake_state.json")
+
+
+def save_state(state):
+    os.makedirs(os.path.dirname(state_path), exist_ok=True)
+    with open(state_path, "w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False)
+
+
+def load_state():
+    with open(state_path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def write_card(state, subdir, card_id):
+    os.makedirs(os.path.join(cwd, "backlog", subdir), exist_ok=True)
+    ac_lines = "\\n".join(f"- [ ] #{{i}} {{t}}" for i, t in enumerate(state["acs"], 1))
+    dod_lines = "\\n".join(f"- [ ] #{{i}} {{t}}" for i, t in enumerate(state["dods"], 1))
+    body = (
+        f"---\\n"
+        f"id: {{card_id}}\\n"
+        f"title: {{state['title']}}\\n"
+        f"status: {{state['status']}}\\n"
+        f"---\\n\\n"
+        f"## Description\\n\\n<!-- SECTION:DESCRIPTION:BEGIN -->\\n{{state['description']}}\\n<!-- SECTION:DESCRIPTION:END -->\\n\\n"
+        f"## Acceptance Criteria\\n<!-- AC:BEGIN -->\\n{{ac_lines}}\\n<!-- AC:END -->\\n\\n"
+        f"## Definition of Done\\n<!-- DOD:BEGIN -->\\n{{dod_lines}}\\n<!-- DOD:END -->\\n\\n"
+        f"## Implementation Plan\\n\\n<!-- SECTION:PLAN:BEGIN -->\\n{{state['plan']}}\\n<!-- SECTION:PLAN:END -->\\n"
+    )
+    path = os.path.join(cwd, "backlog", subdir, f"{{card_id.lower()}} - tutorial.md")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(body)
+    return path
+
+
+args = sys.argv[1:]
+if args[:1] == ["init"]:
+    os.makedirs(os.path.join(cwd, "backlog", "drafts"), exist_ok=True)
+    os.makedirs(os.path.join(cwd, "backlog", "tasks"), exist_ok=True)
+    with open(os.path.join(cwd, "backlog", "config.yml"), "w", encoding="utf-8") as f:
+        f.write("project_name: agile-tutorial\\ntask_prefix: TUT\\n")
+    sys.exit(0)
+if args[:2] == ["config", "set"]:
+    sys.exit(0)
+if args[:2] == ["draft", "create"]:
+    title = args[2]
+    desc = args[args.index("-d") + 1] if "-d" in args else ""
+    state = {{"title": title, "description": desc, "plan": "", "acs": [], "dods": [], "status": "Draft"}}
+    save_state(state)
+    write_card(state, "drafts", "DRAFT-1")
+    print("Created draft DRAFT-1")
+    sys.exit(0)
+if args[:2] == ["draft", "edit"]:
+    state = load_state()
+    i = 3
+    while i < len(args):
+        if args[i] == "--plan":
+            state["plan"] = args[i + 1]; i += 2
+        elif args[i] == "--dod":
+            state["dods"].append(args[i + 1]); i += 2
+        elif args[i] == "--ac":
+            state["acs"].append(args[i + 1]); i += 2
+        else:
+            i += 1
+    save_state(state)
+    write_card(state, "drafts", "DRAFT-1")
+    sys.exit(0)
+if args[:2] == ["draft", "promote"]:
+    state = load_state()
+    state["status"] = "To Do"
+    save_state(state)
+    draft_file = os.path.join(cwd, "backlog", "drafts", "draft-1 - tutorial.md")
+    if os.path.exists(draft_file):
+        os.remove(draft_file)
+    write_card(state, "tasks", "TUT-1")
+    sys.exit(0)
+if args[:2] == ["task", "view"]:
+    state = load_state()
+    if "--json" in args:
+        print(json.dumps({{"id": "TUT-1", "title": state["title"], "status": state["status"]}}, ensure_ascii=False))
+        sys.exit(0)
+    sep = "-" * 50
+    ac_lines = "\\n".join(f"- [ ] #{{i}} {{t}}" for i, t in enumerate(state["acs"], 1))
+    dod_lines = "\\n".join(f"- [ ] #{{i}} {{t}}" for i, t in enumerate(state["dods"], 1))
+    print(
+        f"Task TUT-1 - {{state['title']}}\\n"
+        f"Status: {{state['status']}}\\n\\n"
+        f"Description:\\n{{sep}}\\n{{state['description']}}\\n\\n"
+        f"Acceptance Criteria:\\n{{sep}}\\n{{ac_lines}}\\n\\n"
+        f"Definition of Done:\\n{{sep}}\\n{{dod_lines}}\\n\\n"
+        f"Implementation Plan:\\n{{sep}}\\n{{state['plan']}}\\n"
+    )
+    sys.exit(0)
+if args[:2] == ["task", "edit"]:
+    state = load_state()
+    if "-s" in args:
+        state["status"] = args[args.index("-s") + 1]
+    save_state(state)
+    write_card(state, "tasks", "TUT-1")
+    sys.exit(0)
+sys.exit(1)
+"""
 
 
 def load_hook(name):
@@ -61,6 +165,13 @@ def env(tmp_path, monkeypatch):
         "GIT_CONFIG_GLOBAL": str(gitconfig),
         "GIT_CONFIG_NOSYSTEM": "1",
     }
+    if not shutil.which("backlog"):
+        fake_bin = tmp_path / "fakebin"
+        fake_bin.mkdir()
+        shim = fake_bin / "backlog"
+        shim.write_text(FAKE_BACKLOG_SCRIPT.format(python=sys.executable), encoding="utf-8")
+        shim.chmod(0o755)
+        env_vars["PATH"] = str(fake_bin) + os.pathsep + os.environ.get("PATH", "")
     orig_asdf = os.environ.get("ASDF_DATA_DIR") or os.path.join(orig_home, ".asdf")
     if os.path.isdir(orig_asdf):
         env_vars["ASDF_DATA_DIR"] = orig_asdf
