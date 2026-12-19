@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "repository": "coralstay/claude-code-agile-hooks",
+  "mode": "tool",
+  "facts_output": "docs/docsync/facts.v1.json",
+  "evidence_output": "docs/docsync/evidence.v1.json",
+  "verification_doc": "docs/docsync/VERIFICATION.md",
+  "legacy_dir": "docs/.legacy",
+  "claim_lint": {
+    "files": [
+      "README.md"
+    ],
+    "check_relative_links": true,
+    "check_make_targets": false,
+    "check_format_spec": true
+  },
+  "live_code": {
+    "pyproject_path": "pyproject.toml",
+    "workflow_dir": ".github/workflows"
+  }
+}
