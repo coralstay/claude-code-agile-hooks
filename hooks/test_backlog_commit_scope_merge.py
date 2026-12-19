@@ -6,7 +6,7 @@
 # status: draft
 # task: TASK-77
 # created_date: '2026-11-22'
-# updated_date: '2026-11-22'
+# updated_date: '2026-12-19'
 # ---
 # [왜] 충돌 병합을 마무리하는 커밋이 backlog_commit_scope 에 막혀 source-header TASK-42 가 멈췄다(TASK-77). 병합 예외가 실제 git 상태에서 맞게 도는지
 #   지켜야 한다.
@@ -135,11 +135,11 @@ def test_merge_head_check_failure_falls_back_to_checking(monkeypatch, capsys, mi
 
 
 def test_readme_documents_the_merge_exception():
-    """TASK-77#3: README names the exception and why it is safe."""
+    """TASK-77#3: docs/GUIDE.md names the exception and why it is safe."""
     import os
 
-    readme = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "README.md")
-    with open(readme, encoding="utf-8") as f:
+    guide = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "GUIDE.md")
+    with open(guide, encoding="utf-8") as f:
         text = f.read()
     assert "MERGE_HEAD" in text
     assert "충돌 병합" in text

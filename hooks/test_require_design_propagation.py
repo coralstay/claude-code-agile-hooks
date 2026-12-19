@@ -5,7 +5,7 @@
 # license: AGPL-3.0-only
 # status: draft
 # created_date: '2026-11-06'
-# updated_date: '2026-11-21'
+# updated_date: '2026-12-19'
 # ---
 # [왜] require_design_propagation.py 훅의 규칙이 바뀌어도 기존 동작 · 경계 조건이 깨지지 않았는지 기계로 지키려고. 훅을 만든 이유는
 #   hooks/require_design_propagation.py 의 [왜] 에 있다.
@@ -813,7 +813,7 @@ def test_registered_on_pretooluse_bash_without_filter():
     assert "if" not in hooks[0]
 
 
-@pytest.mark.parametrize("name", ["README.md"])  # TASK-76: CLAUDE.md.snippet 삭제, README가 SSOT
+@pytest.mark.parametrize("name", ["docs/GUIDE.md"])  # detailed SSOT extracted from README.md
 def test_docs_carry_the_rule_and_trailer_format(name):
     """TASK-63#3"""
     text = read_repo_file(name)

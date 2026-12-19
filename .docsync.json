@@ -1,23 +1,33 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "repository": "coralstay/claude-code-agile-hooks",
-  "mode": "tool",
+  "project_type": "cli_engine",
+  "documents": {
+    "architecture": "design/3-아키텍처-설계서/01-시스템-구성.md",
+    "cli_contract": "docs/GUIDE.md",
+    "cicd": ".github/workflows/ci.yml",
+    "security": "design/1-제안서/02-원칙.md",
+    "hook_policy": "hooks/workflow_guide.md",
+    "docs_index": "design/README.md",
+    "verification": "docs/docsync/VERIFICATION.md",
+    "references": "design/부록-참고-문헌.md"
+  },
+  "readme_format": {
+    "files": [
+      "README.md",
+      "docs/GUIDE.md",
+      "docs/tutorial.md",
+      "design/부록-참고-문헌.md"
+    ],
+    "check_summary_card": true,
+    "check_sections": true,
+    "forbid_heading_emoji": true,
+    "check_relative_links": true,
+    "check_tables": true,
+    "max_readme_lines": 210
+  },
   "facts_output": "docs/docsync/facts.v1.json",
   "evidence_output": "docs/docsync/evidence.v1.json",
   "verification_doc": "docs/docsync/VERIFICATION.md",
-  "legacy_dir": "docs/.legacy",
-  "claim_lint": {
-    "files": [
-      "README.md"
-    ],
-    "check_relative_links": true,
-    "check_make_targets": false,
-    "check_format_spec": true
-  },
-  "live_code": {
-    "workflow_dir": ".github/workflows",
-    "pyproject_files": [
-      "pyproject.toml"
-    ]
-  }
+  "legacy_dir": "docs/.legacy"
 }

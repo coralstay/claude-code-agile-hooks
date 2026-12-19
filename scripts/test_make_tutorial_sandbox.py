@@ -6,7 +6,7 @@
 # status: draft
 # task: TASK-84
 # created_date: '2026-12-11'
-# updated_date: '2026-12-11'
+# updated_date: '2026-12-19'
 # ---
 # [왜] 처음 쓰는 사람이 따라 할 샌드박스와 문서가 실제 훅 동작과 어긋나면 튜토리얼이 오히려 혼란을 만든다(TASK-84).
 #   카드 형식 · 첫 테스트 통과 · 막힘 메시지를 훅 코드와 실제 실행으로 고정한다.
@@ -316,11 +316,14 @@ def test_tutorial_quotes_match_real_hook_output(sandbox, env):
 
 
 def test_readme_links_the_tutorial():
-    """TASK-84#3 the README install section links docs/tutorial.md."""
+    """TASK-84#3 README and docs/GUIDE.md install section link the tutorial."""
     with open(os.path.join(REPO, "README.md"), encoding="utf-8") as f:
         readme = f.read()
-    section = readme[readme.index("## 설치 방법"):readme.index("### 워크플로 안내문은 훅과 함께 설치됩니다")]
-    assert "(docs/tutorial.md)" in section
+    with open(os.path.join(REPO, "docs", "GUIDE.md"), encoding="utf-8") as f:
+        guide = f.read()
+    section = guide[guide.index("## 설치 방법"):guide.index("### 워크플로 안내문은 훅과 함께 설치됩니다")]
+    assert "(docs/tutorial.md)" in readme
+    assert "(tutorial.md)" in section
 
 
 def test_card_records_outputs():

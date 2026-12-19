@@ -6,7 +6,7 @@
 # status: draft
 # task: TASK-80
 # created_date: '2026-11-26'
-# updated_date: '2026-12-09'
+# updated_date: '2026-12-19'
 # ---
 # [왜] 저장소를 에이전트별로 나눈 뒤 Claude 가 남의 담당 저장소를 고칠 수 있었다(TASK-78). 2026-12-08 유저가 '남의 담당 저장소에는
 #   draft 만 남기고 읽기만'으로 정했다(decision-25 유저 확정 절, TASK-80) — 안내문과 README 가 그 규칙을 일관되게 담아야 한다.
@@ -28,6 +28,7 @@ HOOKS_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(HOOKS_DIR)
 GUIDE = os.path.join(HOOKS_DIR, "workflow_guide.md")
 README = os.path.join(REPO_ROOT, "README.md")
+DETAIL_GUIDE = os.path.join(REPO_ROOT, "docs", "GUIDE.md")
 MAX_GUIDE_LINES = 30
 
 OWNER_COMMAND = "`dev-toolchain workspace owner <경로>`"
@@ -94,23 +95,25 @@ def test_guide_keeps_its_line_cap():
 
 
 def test_readme_carries_the_same_owner_rule():
-    """TASK-78#2 TASK-80#2: README (the SSOT) has the same command and rule,
+    """TASK-78#2 TASK-80#2: docs/GUIDE.md (linked from README) has the same command and rule,
     plus where the owner table lives."""
-    readme = read(README)
-    assert OWNER_COMMAND in readme
+    assert "(docs/GUIDE.md)" in read(README)
+    detail = read(DETAIL_GUIDE)
+    assert OWNER_COMMAND in detail
     for phrase in OWNER_RULE_PHRASES:
-        assert phrase in readme, phrase
-    assert "repos.tsv" in readme
-    assert "decision-25" in readme
+        assert phrase in detail, phrase
+    assert "repos.tsv" in detail
+    assert "decision-25" in detail
 
 
 def test_edit_allowed_wording_is_gone():
     """TASK-80#1 TASK-80#2: the replaced Weak Code Ownership wording (edit other
-    agents' repos in a worktree) is in neither the guide nor README."""
-    body, readme = guide_body(), read(README)
+    agents' repos in a worktree) is in neither the guide, README, nor docs/GUIDE.md."""
+    body, readme, detail = guide_body(), read(README), read(DETAIL_GUIDE)
     for phrase in EDIT_ALLOWED_PHRASES:
         assert phrase not in body, phrase
         assert phrase not in readme, phrase
+        assert phrase not in detail, phrase
 
 
 def test_card_records_outputs():

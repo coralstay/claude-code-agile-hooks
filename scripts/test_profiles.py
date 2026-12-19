@@ -6,7 +6,7 @@
 # status: draft
 # task: TASK-82
 # created_date: '2026-12-10'
-# updated_date: '2026-12-10'
+# updated_date: '2026-12-19'
 # ---
 # [왜] install.sh 가 훅 39개를 무조건 전부 걸어, 개인용 관측 · 기록 훅까지 남의 세션에 걸리고 SessionStart 컨텍스트가 커졌다(TASK-82).
 #   프로필을 바꿀 때 다른 도구의 훅을 지우면 안 되므로 경우마다 고정한다.
@@ -138,12 +138,15 @@ def test_doctor_checks_against_the_installed_profile(tmp_path):
 
 
 def test_readme_documents_profiles():
-    """TASK-82#3 README's install section has the profile table and --profile usage."""
+    """TASK-82#3 README and docs/GUIDE.md install section have the profile table and --profile usage."""
     with open(os.path.join(REPO, "README.md"), encoding="utf-8") as f:
+        readme_text = f.read()
+    with open(os.path.join(REPO, "docs", "GUIDE.md"), encoding="utf-8") as f:
         text = f.read()
     section = text[text.index("## 설치 방법"):text.index("### 워크플로 안내문은 훅과 함께 설치됩니다")]
-    for phrase in ("--profile", "safety", "backlog", "personal", "profiles.tsv"):
-        assert phrase in section, phrase
+    for target in (section, readme_text):
+        for phrase in ("--profile", "safety", "backlog", "personal", "profiles.tsv"):
+            assert phrase in target, phrase
 
 
 def test_card_records_outputs():

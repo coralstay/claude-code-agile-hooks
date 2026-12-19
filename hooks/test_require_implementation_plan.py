@@ -5,7 +5,7 @@
 # license: AGPL-3.0-only
 # status: draft
 # created_date: '2026-11-06'
-# updated_date: '2026-11-21'
+# updated_date: '2026-12-19'
 # ---
 # [왜] require_implementation_plan.py 훅의 규칙이 바뀌어도 기존 동작 · 경계 조건이 깨지지 않았는지 기계로 지키려고. 훅을 만든 이유는
 #   hooks/require_implementation_plan.py 의 [왜] 에 있다.
@@ -717,7 +717,7 @@ def test_copied_helpers_are_in_dedup_registry():
         assert "require_implementation_plan.py" in dedup_drift_guard.REGISTRY[name], name
 
 
-@pytest.mark.parametrize("name", ["README.md"])  # TASK-76: CLAUDE.md.snippet 삭제, README가 SSOT
+@pytest.mark.parametrize("name", ["docs/GUIDE.md"])  # detailed SSOT extracted from README.md
 def test_docs_carry_soap_template_and_approval_command(name):
     """TASK-58#7 TASK-58#5"""
     text = read_repo(name)

@@ -5,7 +5,7 @@
 # license: AGPL-3.0-only
 # status: draft
 # created_date: '2026-11-06'
-# updated_date: '2026-11-21'
+# updated_date: '2026-12-19'
 # ---
 # [왜] require_stage_committed.py 훅의 규칙이 바뀌어도 기존 동작 · 경계 조건이 깨지지 않았는지 기계로 지키려고. 훅을 만든 이유는
 #   hooks/require_stage_committed.py 의 [왜] 에 있다.
@@ -248,20 +248,20 @@ def read_doc(name):
 
 
 def test_readme_lists_the_hook_and_the_stage_commit_procedure():
-    """TASK-59#4: README names the hook and explains stage-by-stage commits."""
-    readme = read_doc("README.md")
-    assert "[`require_stage_committed.py`](hooks/require_stage_committed.py)" in readme
-    assert "**단계별 커밋**" in readme
-    assert "draft 1장 작성 →" in readme
+    """TASK-59#4: docs/GUIDE.md names the hook and explains stage-by-stage commits."""
+    guide = read_doc("docs/GUIDE.md")
+    assert "[`require_stage_committed.py`](../hooks/require_stage_committed.py)" in guide
+    assert "**단계별 커밋**" in guide
+    assert "draft 1장 작성 →" in guide
 
 
-@pytest.mark.parametrize("name", ["README.md", "hooks/workflow_guide.md"])
+@pytest.mark.parametrize("name", ["docs/GUIDE.md", "hooks/workflow_guide.md"])
 def test_docs_tell_the_agent_to_commit_per_stage(name):
-    """TASK-59#4: README and the workflow guide session_start prints
+    """TASK-59#4: docs/GUIDE.md and the workflow guide session_start prints
     (TASK-76, formerly the CLAUDE.md block) say to commit per stage."""
     assert "단계마다 커밋" in read_doc(name)
 
 
 def test_readme_says_one_new_draft_per_commit():
-    """TASK-59#4: README carries the one-new-draft-per-commit rule."""
-    assert "새 드래프트 파일(`backlog/drafts/`)이 2장 이상 든 커밋을" in read_doc("README.md")
+    """TASK-59#4: docs/GUIDE.md carries the one-new-draft-per-commit rule."""
+    assert "새 드래프트 파일(`backlog/drafts/`)이 2장 이상 든 커밋을" in read_doc("docs/GUIDE.md")

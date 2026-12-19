@@ -5,7 +5,7 @@
 # license: AGPL-3.0-only
 # status: draft
 # created_date: '2026-11-21'
-# updated_date: '2026-11-22'
+# updated_date: '2026-12-19'
 # ---
 # [왜] 안내문을 CLAUDE.md 마커 블록으로 넣던 방식이 설치본과 어긋나고 알아보기 어려웠다(TASK-76).
 # [동작] 준비: 저장소의 안내문 · README, 가짜 HOME → 실행: session_start 를 함수 · subprocess 로, install.sh 를 bash 로 실행 → 단언: 안내문
@@ -166,14 +166,16 @@ def test_guide_stays_short():
 
 
 def test_every_guide_rule_is_in_readme():
-    """TASK-76#1 TASK-76#B1: README is the SSOT - every inline code span of
-    the guide and every rule phrase is also in README."""
+    """TASK-76#1 TASK-76#B1: README links docs/GUIDE.md as the detailed SSOT -
+    every inline code span of the guide and every rule phrase is in docs/GUIDE.md."""
     body = guide_body()
     readme = read(os.path.join(REPO_ROOT, "README.md"))
+    detail = read(os.path.join(REPO_ROOT, "docs", "GUIDE.md"))
+    assert "(docs/GUIDE.md)" in readme
     spans = re.findall(r"`([^`]+)`", body)
     assert len(spans) >= 10
-    missing = [s for s in spans if s not in readme]
-    missing += [p for p in GUIDE_RULE_PHRASES if p not in readme]
+    missing = [s for s in spans if s not in detail]
+    missing += [p for p in GUIDE_RULE_PHRASES if p not in detail]
     assert missing == []
 
 
@@ -295,13 +297,17 @@ def test_guide_opening_states_where_the_card_gates_apply():
 
 
 def test_readme_describes_the_new_delivery():
-    """TASK-76#4: README explains the guide file + session_start delivery
+    """TASK-76#4: README and docs/GUIDE.md explain the guide file + session_start delivery
     and no longer the snippet."""
     readme = read(os.path.join(REPO_ROOT, "README.md"))
+    detail = read(os.path.join(REPO_ROOT, "docs", "GUIDE.md"))
     assert "CLAUDE.md.snippet" not in readme
+    assert "CLAUDE.md.snippet" not in detail
     assert "[`hooks/workflow_guide.md`](hooks/workflow_guide.md)" in readme
+    assert "[`hooks/workflow_guide.md`](../hooks/workflow_guide.md)" in detail
     assert "additionalContext" in readme
-    assert "CLAUDE-CODE-AGILE-HOOKS:BEGIN" in readme
+    assert "additionalContext" in detail
+    assert "CLAUDE-CODE-AGILE-HOOKS:BEGIN" in detail
 
 
 # == Coverage ==

@@ -23,7 +23,7 @@ updated_date: '2026-12-19'
 ## 0. 준비
 
 - agile-hooks를 `backlog` 이상 프로필로 설치하고 `./install.sh --doctor`가 FAIL 없이 끝나야 합니다
-  ([설치 방법](../README.md#설치-방법을-안내해-드립니다)).
+  ([설치 방법](GUIDE.md#설치-방법)).
 - 사람 서명이 설정돼 있어야 합니다. 처음이면 `python3 scripts/setup_signing.py`로 확인하세요.
 - `backlog` CLI와 `uv`(uvx)가 필요합니다.
 
@@ -117,4 +117,4 @@ Done 전에 push부터 해 보면(예: 7을 하기 전에 "push 해 줘"), 훅�
 
 - 샌드박스는 지워도 됩니다: `rm -rf ~/agile-tutorial`
 - 실제 저장소에서는 이 흐름 앞에 `backlog draft create` → 리뷰 → `draft promote`가 붙습니다(샌드박스는 이미 승격된
-  카드로 시작했습니다). 규칙 전체는 [README](../README.md)가 기준입니다.
+  카드로 시작했습니다). 규칙 전체는 [README](../README.md)와 [상세 운영 가이드](GUIDE.md)가 기준입니다.

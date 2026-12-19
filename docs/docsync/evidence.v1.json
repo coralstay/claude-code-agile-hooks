@@ -1,6 +1,6 @@
 {
   "entries": [],
-  "facts_sha256": "891fb31ebb0ab4564e4c01ca01eaeb0c6a7ce7aaeb0e2bc1eab2cd80c324b2dd",
+  "facts_sha256": "25776b351d6bd88e3cc0da1268a45a985a9ef66da4f8a35722cc862d2d67a804",
   "repository": "coralstay/claude-code-agile-hooks",
   "schema_version": 1
 }

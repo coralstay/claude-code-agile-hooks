@@ -5,7 +5,7 @@
 # license: AGPL-3.0-only
 # status: draft
 # created_date: '2026-11-06'
-# updated_date: '2026-11-21'
+# updated_date: '2026-12-19'
 # ---
 # [왜] require_test_layout.py 훅의 규칙이 바뀌어도 기존 동작 · 경계 조건이 깨지지 않았는지 기계로 지키려고. 훅을 만든 이유는
 #   hooks/require_test_layout.py 의 [왜] 에 있다.
@@ -279,9 +279,9 @@ def read_repo(name):
 
 
 def test_task61_5_readme_has_a_passing_example_per_language():
-    """TASK-61#5: README carries a Python, TS, Java and C++ example, each
+    """TASK-61#5: docs/GUIDE.md carries a Python, TS, Java and C++ example, each
     with a marker, and every one passes the hook's own layout check."""
-    blocks = re.findall(r"```(python|ts|java|cpp)\n(.*?)```", read_repo("README.md"), re.S)
+    blocks = re.findall(r"```(python|ts|java|cpp)\n(.*?)```", read_repo("docs/GUIDE.md"), re.S)
     assert sorted({lang for lang, _ in blocks}) == ["cpp", "java", "python", "ts"]
     for lang, body in blocks:
         syntax = rtl.HASH if lang == "python" else rtl.SLASH
@@ -289,7 +289,7 @@ def test_task61_5_readme_has_a_passing_example_per_language():
         assert rtl.MARKER_RE.search(body), lang
 
 
-@pytest.mark.parametrize("name", ["README.md"])  # TASK-76: CLAUDE.md.snippet 삭제, README가 SSOT
+@pytest.mark.parametrize("name", ["docs/GUIDE.md"])  # detailed SSOT extracted from README.md
 def test_task61_5_convention_is_documented(name):
     """TASK-61#5: header line, both section markers and the DoD marker."""
     text = read_repo(name)
@@ -299,7 +299,7 @@ def test_task61_5_convention_is_documented(name):
 
 def test_task61_5_readme_lists_the_default_target_names():
     """TASK-61#5: the documented defaults are the ones the hook uses."""
-    text = read_repo("README.md")
+    text = read_repo("docs/GUIDE.md")
     for pattern in ("test_*.py", "*_test.py", "*.test.*", "*.spec.*", "*Test.java", "*Tests.java", "*_test.cc", "test_*.cpp"):
         assert pattern in text, pattern
 

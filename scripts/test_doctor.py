@@ -6,7 +6,7 @@
 # status: draft
 # task: TASK-81
 # created_date: '2026-12-10'
-# updated_date: '2026-12-10'
+# updated_date: '2026-12-19'
 # ---
 # [왜] 처음 받은 사람이 설치가 됐는지 · 무엇이 빠졌는지 알 방법이 없었고, README 설치 경로도 틀렸다(TASK-81).
 #   doctor 가 틀린 판정을 내거나 무언가를 고쳐 버리면 안 되므로 경우마다 고정한다.
@@ -28,6 +28,7 @@ import doctor as dr
 SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(SCRIPTS)
 README = os.path.join(REPO, "README.md")
+GUIDE = os.path.join(REPO, "docs", "GUIDE.md")
 INSTALL_SH = os.path.join(REPO, "install.sh")
 FP = "SHA256:" + "A" * 43
 
@@ -67,15 +68,18 @@ def git_config(values):
 
 
 def test_readme_install_section_uses_the_clone_path_and_lists_prerequisites():
-    """TASK-81#1 README's install section runs install.sh from the clone, lists the prerequisites and points at --doctor."""
+    """TASK-81#1 README and docs/GUIDE.md install sections run install.sh from the clone, list the prerequisites and point at --doctor."""
     with open(README, encoding="utf-8") as f:
+        readme_text = f.read()
+    with open(GUIDE, encoding="utf-8") as f:
         text = f.read()
     section = text[text.index("## 설치 방법"):text.index("### 워크플로 안내문은 훅과 함께 설치됩니다")]
-    assert "cd ~/githubs/claude-code-agile-hooks" not in section
-    assert "./install.sh" in section
-    for tool in ("python3", "3.9", "git", "backlog", "uv"):
-        assert tool in section, tool
-    assert "./install.sh --doctor" in section
+    for target in (section, readme_text):
+        assert "cd ~/githubs/claude-code-agile-hooks" not in target
+        assert "./install.sh" in target
+        for tool in ("python3", "3.9", "git", "backlog", "uv"):
+            assert tool in target, tool
+        assert "./install.sh --doctor" in target
 
 
 def test_tools_are_reported_with_install_hints():

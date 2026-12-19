@@ -5,7 +5,7 @@
 # license: AGPL-3.0-only
 # status: draft
 # created_date: '2026-11-06'
-# updated_date: '2026-11-06'
+# updated_date: '2026-12-19'
 # ---
 # [왜] require_coverage_on_done.py 훅의 규칙이 바뀌어도 기존 동작 · 경계 조건이 깨지지 않았는지 기계로 지키려고. 훅을 만든 이유는
 #   hooks/require_coverage_on_done.py 의 [왜] 에 있다.
@@ -234,11 +234,11 @@ def test_task62_3_helper_edges(tmp_path):
 
 
 def test_task62_4_readme_documents_coverage_gate():
-    """TASK-62#4: README에 언어별 100% 설정 예 · 리포트 위치 · 새 훅이 있다."""
+    """TASK-62#4: docs/GUIDE.md에 언어별 100% 설정 예 · 리포트 위치 · 새 훅이 있다."""
     import os
 
-    readme = os.path.join(os.path.dirname(__file__), os.pardir, "README.md")
-    with open(readme) as f:
+    guide = os.path.join(os.path.dirname(__file__), os.pardir, "docs", "GUIDE.md")
+    with open(guide) as f:
         text = f.read()
     for needle in (
         "--cov-fail-under=100",
