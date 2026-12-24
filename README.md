@@ -3,7 +3,7 @@
 - **소개**: Claude Code 세션에 [Backlog.md](https://github.com/MrLesk/Backlog.md) 애자일 절차·테스트 선행·100% 커버리지·사람 서명 계획 승인·보안 및 푸시 잠금 게이트를 독립 Python 훅으로 강제하는 `coralstay-software-factory` 규율 레이어 엔진입니다.
 - **실측 · 특징**: 외부 패키지 없이 Python 3.9 이상 표준 라이브러리 기반 독립 훅 `39개`([`settings.hooks.json`](settings.hooks.json) `11개` 생애주기 이벤트 `58건` 등록), [`profiles.tsv`](profiles.tsv) 3단계 누적 프로필(`safety 10` · `backlog 15` · `personal 14`), 도우미 스크립트 `5개`(`scripts/`), [`pyproject.toml`](pyproject.toml) 줄·분기 커버리지 `100%` 게이트 및 등록·실행 계약 테스트 2종을 포함합니다.
 - **설치 · CLI**: `./install.sh [--profile safety|backlog|personal]` · `./install.sh --doctor` · `python3 scripts/setup_signing.py` · `python3 scripts/work_order.py` · `python3 scripts/make_tutorial_sandbox.py` · [상세 운영 가이드 (`docs/GUIDE.md`)](docs/GUIDE.md) · [튜토리얼 (`docs/tutorial.md`)](docs/tutorial.md)
-- **설계 · 운영 문서**: [시스템 구성 아키텍처](design/3-아키텍처-설계서/01-시스템-구성.md) · [상세 운영·CLI·훅 가이드](docs/GUIDE.md) · [세션 워크플로 정책](hooks/workflow_guide.md) · [보안·설계 원칙](design/1-제안서/02-원칙.md) · [지속적 통합 (`ci.yml`)](.github/workflows/ci.yml) · [설계 문서 전체 목차](design/README.md)
+- **설계 · 운영 문서**: [시스템 구성 아키텍처](design/3-아키텍처-설계서/01-시스템-구성.md) · [상세 운영·CLI·훅 가이드](docs/GUIDE.md) · [세션 워크플로 정책](hooks/workflow_guide.md) · [보안·설계 원칙](design/1-제안서/02-원칙.md) · [지속적 통합 (`ci.yml`)](.github/workflows/ci.yml) · [설계 문서 전체 목차](design/README.md) · [기술 스택 8종 추적 허브](docs/tech-stack/README.md)
 - **실측 · 근거**: [표준 검증 리포트 (`VERIFICATION.md`)](docs/docsync/VERIFICATION.md) · [참고 문헌 (`부록-참고-문헌.md`)](design/부록-참고-문헌.md) · [미결 사항·보안 한계](design/4-구현-계획서/03-미결-사항.md) · [외부 코드 고지 (`THIRD_PARTY_NOTICES.md`)](THIRD_PARTY_NOTICES.md)
 
 [![CI](https://github.com/coralstay/claude-code-agile-hooks/actions/workflows/ci.yml/badge.svg)](https://github.com/coralstay/claude-code-agile-hooks/actions/workflows/ci.yml)
@@ -88,6 +88,7 @@ uvx --with pytest-cov --with pytest-xdist pytest -q -n auto --cov
 | **지속적 통합 워크플로** | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | ubuntu·macOS × Python 3.11·3.12 정적 검사 및 100% 커버리지 게이트 |
 | **표준 검증 리포트** | [`docs/docsync/VERIFICATION.md`](docs/docsync/VERIFICATION.md) | `docsync` 단일 사실 원장(`facts.v1.json`) 기반 검증 요약 |
 | **참고 문헌** | [`design/부록-참고-문헌.md`](design/부록-참고-문헌.md) | 문자열 거부 목록 취약성(`arXiv:2606.15549`), 커널 격리(`arXiv:2605.26298`) 등 외부 문헌 `[H1]`~`[H5]` |
+| **기술 스택 추적 허브** | [`docs/tech-stack/README.md`](docs/tech-stack/README.md) | 8종 기술 스택·공식 문서·표준/오픈소스 추적 지도 |
 
 ---
 
